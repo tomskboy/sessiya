@@ -16,7 +16,7 @@ function shelf(){
   <span class="spine" aria-hidden="true"><b>${SHORT[k]}</b><em>${past?'✓':day(S[k].at,{day:'2-digit',month:'2-digit'})}</em></span>
   <span class="cover" aria-hidden="true"><b>${SHORT[k]}</b><span class="when">${past?'<strong>✓</strong>сдан':n?`<strong>${n}</strong>${plural(n,'день','дня','дней')}`:'<strong>0</strong>сегодня'}</span></span></button>`}).join('')}</div><div class="board"></div>
  <div class="shelf-info" aria-live="polite">${shelfInfo(onShelf)}</div></section>`}
-function shelfInfo(k){const e=S[k];return`<h2>${esc(e.name)}</h2><p>${day(e.at,{weekday:'long',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</p><div class="row"><a class="btn main" href="#learn-${k}">Начать учить</a><a class="plain" href="#ticket-${k}">${k==='eth'?'Билеты':k==='inn'?'Задания':'Вопросы'} и ответы</a></div><details><summary>Формат экзамена и мой прогресс</summary>${counts(k)}<p>${e.fmt}</p><p>Консультация: ${e.cons}.</p></details>`}
+function shelfInfo(k){const e=S[k];return`<h2>${esc(e.name)}</h2><p>${day(e.at,{weekday:'long',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</p><div class="row"><a class="btn main" href="#learn-${k}">Начать учить</a><a class="plain" href="#ticket-${k}">${k==='eth'?'Билеты':k==='inn'?'Задания':'Вопросы'} и ответы</a></div><details><summary>Формат экзамена и прогресс</summary>${counts(k)}<p>${e.fmt}</p><p>Консультация: ${e.cons}.</p></details>`}
 function pickBook(k){
  if(k===onShelf){location.hash='ticket-'+k;return}
  onShelf=k;const i=KEYS.indexOf(k);

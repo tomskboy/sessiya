@@ -1,10 +1,10 @@
 'use strict';
 const S={
- met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',wr:1,fmt:'Билетов Шипкова не прислала, только список из 25 вопросов. По словам одногруппников, экзамен письменный: теория и кейс. Уточни на консультации.'},
- str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Видуши прислала 35 примерных вопросов. По словам одногруппников, экзамен письменный и по билетам. Кроме теории может быть определение или кейс, уточни на консультации.'},
- eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'Краснов прислал все 30 билетов. В каждом теория на 20 баллов, пять тестов на 10 и практическое задание на 30. Экзамен, скорее всего, устный.'},
- inn:{name:'Инновации и цифровая трансформация',who:'Серышев',at:'2027-01-23T10:00+03:00',room:'ВМ/131',cons:'21 января, 17:20, ВМ/148',fmt:'Номеров билетов нет, есть 12 практических заданий. Экзамен устный, без теории и тестов. Отвечать нужно по своим работам, принеси их с собой. Несданное принимают до 20 января.'},
- fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Билетов Бердникова не прислала, но в программе курса есть типовой: теория 15 баллов, определение 5, пять тестов 10, задача 30. По словам одногруппников, экзамен письменный. «Practical cases» у Бердниковой это задачи.',wr:1}};
+ met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен: теория и кейс. Для подготовки есть 25 вопросов. Формат предварительный.'},
+ str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен по билетам: теория, возможно, ещё определение и кейс. Для подготовки есть 35 вопросов. Формат предварительный.'},
+ eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'30 билетов. В каждом теория (20 баллов), пять тестов (10) и практическое задание (30).'},
+ inn:{name:'Инновации и цифровая трансформация',who:'Серышев',at:'2027-01-23T10:00+03:00',room:'ВМ/131',cons:'21 января, 17:20, ВМ/148',fmt:'Устный экзамен без теории и тестов: 12 практических заданий по своим работам. Работы нужно принести с собой. Несданное принимают до 20 января.'},
+ fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Типовой билет из программы курса: теория (15 баллов), определение (5), пять тестов (10) и задача (30). Экзамен письменный, формат предварительный.',wr:1}};
 const KEYS=Object.keys(S),$=(s,r=document)=>r.querySelector(s),main=$('#main'),byId=new Map(ITEMS.map(x=>[x.id,x]));
 DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:g||'Определения',q:t,h:`<p class="ask">${d}</p>`}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +36,7 @@ const bar=c=>`<div class="bar" role="img" aria-label="Знаю ${c.yes} из ${c
 function home(){
  const now=new Date();
  const again=KEYS.filter(k=>new Date(S[k].at)>now).flatMap(k=>learn(k).filter(x=>db.know[x.id]===1));
- main.innerHTML=`${shelf()}${db.hi?'':HELP}<p class="mute note">Даты из расписания на ruz.fa.ru от 25 декабря, перед экзаменом сверь их ещё раз.</p>
+ main.innerHTML=`${shelf()}${db.hi?'':HELP}<p class="mute note">Расписание с ruz.fa.ru на 25 декабря, возможны изменения.</p>
  ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,5).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>5?`<p class="mute note">И ещё ${again.length-5}. Все они открываются по надписи «Повторить» под полкой.</p>`:''}`:''}`;
 }
 const SHORT={met:'Методы',str:'Стратегия',eth:'Этика',inn:'Инновации',fin:'Финансы'};
@@ -76,7 +76,7 @@ function list(k,rest,keep){
  let body='',rs=[];
  if(part==='model'){const m=MODEL,d=byId.get('def-'+m.d);body=`<article class="sheet paper"><h2>Типовой экзаменационный билет</h2>${lab('Вопрос 1, 15 баллов')}<p class="ask">${esc(m.t)}</p><div class="a">${m.h}</div>${lab('Вопрос 2, 5 баллов')}<p class="ask">Минимальная приемлемая доходность при выборе инвестиционных проектов организации.</p><div class="a">${d.h}</div>${lab('Вопрос 3, пять тестов, 10 баллов')}<p class="mute">Первый тест в программе дан без вариантов ответа.</p>${m.x.map((x,j)=>key(x,'3.'+(j+1))).join('')}${lab('Вопрос 4, задача, 30 баллов')}<p class="ask">${esc(m.pq)}</p><div class="a">${m.ph}</div></article>`}
  else if(part==='defs')body=[0,1].map(z=>`<h3>${z?'Ещё из программы курса':'Из списка Бердниковой'}</h3><ol class="defs"${z?` start="${DEFS.filter(d=>!d[2]).length+1}"`:''}>${DEFS.filter(d=>!d[2]===!z).map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}</li>`).join('')}</ol>`).join('');
- else if(part==='tests')body='<p class="mute">Вопросы из программы курса. Ключа в ней нет, ответы мои.</p>'+TESTS.map((t,i)=>t.s==='fin'?i:-1).filter(i=>i>=0).map((i,n)=>key(i,n+1)).join('');
+ else if(part==='tests')body='<p class="mute">Вопросы из программы курса. Официального ключа нет, ответы составлены самостоятельно.</p>'+TESTS.map((t,i)=>t.s==='fin'?i:-1).filter(i=>i>=0).map((i,n)=>key(i,n+1)).join('');
  else{rs=rows(k,part);cur=[k,part]}
  const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total&&(lf||num(0)<total)?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
  if(lf)rs=rs.filter(r=>(db.know[r.st]||0)===ST.find(x=>x[0]===lf)[1]);
@@ -108,7 +108,7 @@ const testHtml=(i,n)=>{const t=TESTS[i];return`<p class="ask">${n?n+') ':''}${t.
 function test(only,s=''){ts={s,q:mix(only&&only.length?only:TESTS.map((_,i)=>i).filter(i=>!s||TESTS[i].s===s)),i:0,ok:0,bad:[]};drawTest()}
 function drawTest(){
  if(ts.i>=ts.q.length){main.innerHTML=`<div class="top"><h1>${ts.ok} из ${ts.q.length}</h1><p>${ts.bad.length?`Ошибок: ${ts.bad.length}. Пройди их ещё раз, пока помнишь.`:'Все ответы верные.'}</p><div class="row">${ts.bad.length?'<button class="main" data-tests="bad">Повторить ошибки</button>':''}<button data-tests="all">Пройти все заново</button></div></div>`;return}
- const i=ts.q[ts.i];main.innerHTML=`<div class="top"><h1>Тесты</h1><div class="chips" role="group" aria-label="Предмет">${[['','Все'],['eth','Этика'],['fin','Финансы']].map(([k,n])=>`<button data-ts="${k}" aria-pressed="${ts.s===k}">${n}</button>`).join('')}</div><p>${TESTS[i].s==='eth'?'Этика. Ответы сверены с ключом учебника.':'Финансы. Вопросы из программы курса, ключа в ней нет, ответы мои.'}</p><p>Вопрос ${ts.i+1} из ${ts.q.length}, верно: ${ts.ok}. ${db.wrong.length&&!ts.i?`<button data-tests="wrong">Только прошлые ошибки: ${db.wrong.length}</button>`:''}</p></div><article class="sheet card" data-test="${i}">${testHtml(i)}</article>`}
+ const i=ts.q[ts.i];main.innerHTML=`<div class="top"><h1>Тесты</h1><div class="chips" role="group" aria-label="Предмет">${[['','Все'],['eth','Этика'],['fin','Финансы']].map(([k,n])=>`<button data-ts="${k}" aria-pressed="${ts.s===k}">${n}</button>`).join('')}</div><p>${TESTS[i].s==='eth'?'Этика. Ответы сверены с ключом учебника.':'Финансы. Вопросы из программы курса. Официального ключа нет, ответы составлены самостоятельно.'}</p><p>Вопрос ${ts.i+1} из ${ts.q.length}, верно: ${ts.ok}. ${db.wrong.length&&!ts.i?`<button data-tests="wrong">Только прошлые ошибки: ${db.wrong.length}</button>`:''}</p></div><article class="sheet card" data-test="${i}">${testHtml(i)}</article>`}
 function check(box,picked,btn){
  const i=+box.dataset.test,t=TESTS[i],own=!!ts&&location.hash.startsWith('#test'),key=right(t);let ok=true;
  if(t.a===null)btn.disabled=true;
