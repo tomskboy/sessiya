@@ -1,4 +1,4 @@
-:root{color-scheme:light;--on:#fff;--head:"Old Standard TT",Georgia,serif;--text:"Golos Text","Segoe UI",sans-serif;--r:4px;--cloth:#17523f;--cloth2:#0f4132;--bg:#f3f5f4;--paper:#fff;--ink:#16223a;--mute:#566070;--line:#d5dbd8;--pen:#2347c5;--red:#c62f28;--ok:#1b7a4b;--mark:#ffe25c;--soft:#e9eefb}
+:root{color-scheme:only light;--on:#fff;--head:"Old Standard TT",Georgia,serif;--text:"Golos Text","Segoe UI",sans-serif;--r:4px;--cloth:#17523f;--cloth2:#0f4132;--bg:#f3f5f4;--paper:#fff;--ink:#16223a;--mute:#566070;--line:#d5dbd8;--pen:#2347c5;--red:#c62f28;--ok:#1b7a4b;--mark:#ffe25c;--soft:#e9eefb}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
@@ -42,14 +42,14 @@ button.no[aria-pressed=true]{background:var(--red);color:var(--on)}button.yes[ar
 .chips button{flex:none;border-color:var(--line);color:var(--ink);padding:7px 14px;font-weight:400}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 details.q{border-bottom:1px solid var(--line)}
-.q>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:14px 0;cursor:pointer;list-style:none;font-weight:500}
+.q>summary{display:grid;grid-template-columns:minmax(42px,max-content) minmax(0,1fr) auto;gap:8px;padding:14px 0;cursor:pointer;list-style:none;font-weight:500}
 .q>summary::-webkit-details-marker{display:none}
 .q>summary .num{color:var(--pen);font-size:22px}
 .st{font-size:14px;font-weight:500;white-space:nowrap;align-self:center}.st.k1{color:var(--red)}.st.k2{color:var(--ok)}
 .q>.a{padding:0 0 22px 50px}
 .a{max-width:760px}.a ul,.a ol{margin:4px 0 12px;padding-left:24px}.a li{margin:4px 0}
 .ru{background:var(--soft);padding:12px 16px;border-radius:4px;margin:12px 0 8px}
-.src{color:var(--mute);font-size:14px}
+.src{color:var(--mute);font-size:15px}
 .f{font-family:Consolas,"Cascadia Mono",monospace;font-size:15px;background:var(--soft);padding:9px 14px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
 .wrap{overflow-x:auto;margin:8px 0 14px}
 table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.4}
@@ -86,10 +86,10 @@ mark{background:var(--mark);color:inherit;padding:0 1px}
  main{padding-inline:16px}.cloth{padding:24px 16px 32px}
  .hero{grid-template-columns:minmax(0,1fr);gap:26px}.hero .big{font-size:64px}
  .subj{grid-template-columns:minmax(0,1fr)}.subj .row a{flex:1}
- .q>summary{grid-template-columns:34px minmax(0,1fr)}.q>summary .st{grid-column:2}.q>.a{padding-left:0}
+ .q>summary{grid-template-columns:minmax(34px,max-content) minmax(0,1fr)}.q>summary .st{grid-column:2}.q>.a{padding-left:0}
  .sheet{padding:18px 16px}.deck button{width:92px;height:132px;margin:0 -12px}.deck{min-height:150px}
 
- table{font-size:14.5px}th,td{padding-right:9px}h2{font-size:26px}
+ table{font-size:15.5px}th,td{padding-right:9px}h2{font-size:26px}
 }
 /* Билеты списком */
 .lab{font-weight:600;color:var(--pen);border-top:1px solid var(--line);padding-top:16px;margin:24px 0 8px}
@@ -99,7 +99,7 @@ mark{background:var(--mark);color:inherit;padding:0 1px}
 .given{background:var(--soft);padding:12px 16px 4px;border-radius:4px}
 .chips.fit{flex-wrap:wrap;overflow:visible;margin-bottom:8px}
 .nums{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
-.nums button{width:46px;min-height:44px;padding:0;border-color:var(--line);color:var(--ink);font-weight:500;flex:none}
+.nums button{min-width:46px;min-height:44px;padding:0 6px;border-color:var(--line);color:var(--ink);font-weight:500;flex:none}
 .nums .d1{border-color:var(--red);color:var(--red)}.nums .d2{border-color:var(--ok);color:var(--ok)}
 .key-t{margin:0 0 18px;max-width:760px}.key-t p{margin:0 0 4px}.key-t ul{list-style:none;margin:4px 0;padding:0 0 0 14px}
 .key-t li{margin:2px 0;color:var(--mute)}.key-t .ok{color:var(--ok);font-weight:600}.key-t .ok::after{content:" ✓"}
@@ -107,7 +107,7 @@ mark{background:var(--mark);color:inherit;padding:0 1px}
 .note{margin-top:16px}
 @media(max-width:820px){.nums{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}}
 /* Сколько вопросов в каждом состоянии */
-.counts{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}
+.counts{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:16px}
 .counts>*{color:var(--mute);padding:8px 0;white-space:nowrap}.counts a{text-underline-offset:4px;text-decoration-color:var(--line)}
 .counts .c1 b{color:var(--red)}.counts .c2 b{color:var(--ok)}
 [data-look=marker] .counts>*,[data-look=marker] .counts b{color:var(--ink)}[data-look=marker] .counts a{text-decoration-color:currentColor}
@@ -217,8 +217,18 @@ footer button{padding:7px 14px}footer button[aria-pressed=true]{background:var(-
 [data-look=study] .deck button{background:var(--tone);border:2px solid var(--ink);border-radius:14px;box-shadow:none}
 :is([data-look=study],[data-look=night]) .meter{height:14px;border-radius:7px}
 :is([data-look=study],[data-look=night]) .pile::before,:is([data-look=study],[data-look=night]) .pile::after{border-width:2px!important;border-radius:20px!important}
-@media(max-width:820px){.modes{grid-template-columns:1fr 1fr;gap:10px}.mode{padding:13px 14px}.mode b{font-size:17px}.mode span{font-size:14px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tiles button{min-height:82px;padding:8px 10px;font-size:14.5px}.tiles .term{font-size:15.5px}.deckbar{margin-top:28px}.flash{min-height:260px}nav a{flex:1 1 auto;font-size:14px;padding:12px 3px;white-space:nowrap}[data-look=study] nav{border-top:1px solid var(--line)}[data-look=study] .hero .big{font-size:68px}}
+@media(max-width:820px){.modes{grid-template-columns:1fr 1fr;gap:10px}.mode{padding:13px 14px}.mode b{font-size:17px}.mode span{font-size:15px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tiles button{min-height:82px;padding:8px 10px;font-size:14.5px}.tiles .term{font-size:15.5px}.deckbar{margin-top:28px}.flash{min-height:260px}nav a{flex:1 0 auto;font-size:14px;padding:12px 4px;white-space:nowrap}[data-look=study] nav{border-top:1px solid var(--line)}[data-look=study] .hero .big{font-size:68px}}
 :is([data-look=study],[data-look=night]) .mode{border-bottom-color:var(--tone)}
 /* Телефон на боку: шапка уезжает, чтобы не съедать высоту */
 @media(max-height:480px){header{position:static}html{scroll-padding-top:10px}nav a{padding-block:8px}.flash,.card{min-height:0}.bar-top{padding-top:12px}}
 .kase{display:block;font-size:17px;font-weight:400;line-height:1.5;margin-top:12px;color:var(--ink)}
+/* Подсказка для первого входа */
+.help{margin:22px 0 0}.help h2{margin:0 0 10px}.help ol{margin:0 0 12px;padding-left:24px;max-width:70ch}.help li{margin:8px 0}.help p{max-width:70ch}
+.lab.first{border:0;padding:0;margin:0 0 4px}
+.a p,.a li,.points li,.given p{max-width:70ch}
+.hero .btn.main{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+[data-look=desk] .hero .btn.main{background:#fff!important;color:#16223a!important;border-color:#fff!important}
+/* Телеграм и новый Safari рисуют свои панели поверх страницы: закрываем щели над шапкой и под меню */
+header{box-shadow:0 -40px 0 var(--cloth2),0 -80px 0 var(--cloth2)}
+@media(max-width:820px){nav{overflow-x:auto;scrollbar-width:none;box-shadow:0 40px 0 var(--cloth2),0 80px 0 var(--cloth2),0 120px 0 var(--cloth2)}nav::-webkit-scrollbar{display:none}footer{padding-bottom:150px}}
+.a p,.a li,.given p,.q>summary span,.opts button,.ask,.mode,h1,h2,h3,.points li{overflow-wrap:anywhere;hyphens:auto}

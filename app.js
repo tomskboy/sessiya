@@ -8,7 +8,7 @@ const S={
 const KEYS=Object.keys(S),$=(s,r=document)=>r.querySelector(s),main=$('#main'),byId=new Map(ITEMS.map(x=>[x.id,x]));
 DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:g||'Определения',q:t,h:`<p class="ask">${d}</p>`}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db={know:{},box:{},at:{},best:{},wrong:[],look:''};
+let db={hi:0,know:{},box:{},at:{},best:{},wrong:[],look:''};
 try{db=Object.assign(db,JSON.parse(localStorage.getItem('session-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('session-v1',JSON.stringify(db))}catch(e){}};
 const looks=['study','night','desk','marker'];
@@ -38,13 +38,14 @@ function home(){
  const again=KEYS.filter(k=>new Date(S[k].at)>now).flatMap(k=>learn(k).filter(x=>db.know[x.id]===1));
  let hero='<h1>Сессия сдана</h1><p>Все пять экзаменов позади.</p>';
  if(next){const e=S[next],n=Math.round((new Date(day2(e.at)+'T12:00')-new Date(t+'T12:00'))/864e5);
-  hero=`<div class="sheet" style="--tone:var(--${next})"><h2>${esc(e.name)}</h2><p class="big">${n?`${n} <small>${plural(n,'день','дня','дней')}</small>`:'Сегодня'}</p><p>${day(e.at,{weekday:'long',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</p><p class="mute">Консультация: ${e.cons}</p></div><div><h2>Что будет на экзамене</h2><p>${e.fmt}</p><div class="row"><a class="btn" href="#learn-${next}">Учить</a><a class="btn" href="#ticket-${next}">${LIST[next]} и ответы</a></div></div>`}
- main.innerHTML=`<section class="cloth"><div class="hero">${hero}</div></section>
- <h2>Экзамены</h2>${KEYS.map(k=>{const e=S[k];return`<div class="subj" style="--tone:var(--${k})"><div><h3><a href="#ticket-${k}">${esc(e.name)}</a></h3><span class="mute">${day(e.at,{weekday:'short',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</span></div><div>${counts(k)}</div><div class="row"><a class="btn main" href="#learn-${k}">Учить</a><a class="btn" href="#ticket-${k}">${LIST[k]}</a></div></div>`}).join('')}
+  hero=`<div class="sheet" style="--tone:var(--${next})"><h2>${esc(e.name)}</h2><p class="big">${n?`${n} <small>${plural(n,'день','дня','дней')}</small>`:'Сегодня'}</p><p>${day(e.at,{weekday:'long',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</p><p class="mute">Консультация: ${e.cons}</p></div><div><h2>Что будет на экзамене</h2><p>${e.fmt}</p><div class="row"><a class="btn main" href="#learn-${next}">Начать учить</a><a class="btn" href="#ticket-${next}">${LIST[next]} и ответы</a></div></div>`}
+ main.innerHTML=`<section class="cloth"><div class="hero">${hero}</div></section>${db.hi?'':HELP}
+ <h2>Экзамены</h2>${KEYS.map(k=>{const e=S[k];return`<div class="subj" style="--tone:var(--${k})"><div><h3><a href="#ticket-${k}">${esc(e.name)}</a></h3><span class="mute">${day(e.at,{weekday:'short',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</span></div><div>${counts(k)}</div><div class="row"><a class="btn" href="#learn-${k}">Учить</a><a class="btn" href="#ticket-${k}">${LIST[k]}</a></div></div>`}).join('')}
  <p class="mute note">Даты взяты из расписания на ruz.fa.ru 25 декабря. Перед каждым экзаменом сверь их ещё раз.</p>
  ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,8).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>8?`<p class="mute note">И ещё ${again.length-8}. Все они открываются по надписи «Повторить» у предмета.</p>`:''}`:''}`;
 }
 const SHORT={met:'Методы',str:'Стратегия',eth:'Этика',inn:'Инновации',fin:'Финансы'};
+const HELP=`<section class="sheet help"><h2>Как пользоваться</h2><ol><li><b>Билеты.</b> Все вопросы с ответами. Полный ответ на английском, под ним коротко по-русски, чтобы понять суть.</li><li><b>Учить.</b> Сайт спрашивает по шесть вопросов и сам возвращает то, что ещё не запомнилось. Начни отсюда.</li><li><b>Карточки и тесты.</b> Чтобы быстро проверить себя.</li></ol><p>Под ответом нажимай «Знаю» или «Повторить»: по этим отметкам видно, что осталось выучить. Они хранятся только на твоём устройстве.</p><div class="row"><button data-hi>Понятно</button></div></section>`;
 const LIST={met:'Вопросы',str:'Вопросы',eth:'Билеты',inn:'Задания',fin:'Билет и вопросы'};
 const day2=s=>s.slice(0,10),time=s=>s.slice(11,16);
 
@@ -150,11 +151,16 @@ function route(){
  else if(a==='test'){test(null,sub||'');nav='test'}
  else if(a==='search'){search($('#q').value);nav=''}
  else if(h==='main')return;
+ else if(h==='help'){main.innerHTML=`<div class="top"></div>${HELP.replace(/<div class="row">.*<\/div>/,'<div class="row"><a class="btn main" href="#">К экзаменам</a></div>')}`;nav=''}
  else home();
  document.querySelectorAll('[data-nav]').forEach(x=>x.dataset.nav===nav?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ const cur=$('nav [aria-current]'),bar=$('nav');if(cur)bar.scrollLeft=cur.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
  document.querySelectorAll('.chips').forEach(c=>{const b=$('[aria-pressed=true]',c);if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-16});
  if(a!=='q'&&!$('details[open]',main))scrollTo(0,0);
 }
+// Крупный системный шрифт: подписи меню уменьшаются ровно настолько, чтобы все пять были видны
+function fitNav(){const n=$('nav'),a=[...n.querySelectorAll('a')];a.forEach(x=>x.style.fontSize='');for(let i=0;i<6&&n.scrollWidth>n.clientWidth+1;i++){const f=parseFloat(getComputedStyle(a[0]).fontSize);if(f<=11)break;a.forEach(x=>x.style.fontSize=Math.max(11,f*Math.min(.96,n.clientWidth/n.scrollWidth))+'px')}}
+addEventListener('resize',fitNav);if(document.fonts)document.fonts.ready.then(fitNav);
 addEventListener('hashchange',route);
 main.addEventListener('submit',e=>{if(e.target.matches('.ans')){e.preventDefault();checkAns(e.target)}});
 let touch=null;
@@ -171,6 +177,7 @@ main.addEventListener('click',e=>{
  else if('kind'in d)train(tr.k,d.kind,tr.st);
  else if('again'in d)train(tr.k,tr.kind);
  else if('draw'in d)draw();
+ else if('hi'in d){db.hi=1;save();const h=$('.help');if(h)h.remove()}
  else if('lf'in d){lf=d.lf;const y=scrollY,[k,...x]=location.hash.slice(8).split('-');list(S[k]?k:KEYS.find(k=>new Date(S[k].at)>new Date())||'met',x.join('-'),1);scrollTo(0,y);const f=$(`[data-lf="${lf}"]`);if(f)f.focus({preventScroll:true})}
  else if(d.jump){jump('n-'+d.jump);history.replaceState(null,'','#ticket-'+d.jump)}
  else if('all'in d){const a=[...main.querySelectorAll('.list details')],o=a.some(x=>!x.open);a.forEach(x=>x.open=o);b.textContent=o?'Закрыть все ответы':'Открыть все ответы'}
