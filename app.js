@@ -31,7 +31,7 @@ const counts=k=>{const c=count(k);return`${bar(c)}<div class="counts">${ST.map((
 const status=id=>`<span class="st k${db.know[id]||0}" data-st="${id}">${['','Повторить','Знаю'][db.know[id]||0]}</span>`;
 const link=x=>x.k==='def'||['sheet','frame','case'].includes(x.k)?'#q-'+x.id:'#ticket-'+x.id;
 const marks=id=>`<div class="row"><button class="no" data-mark="1" data-id="${id}" aria-pressed="${db.know[id]===1}">Повторить</button><button class="yes" data-mark="2" data-id="${id}" aria-pressed="${db.know[id]===2}">Знаю</button></div>`;
-const block=(x,open)=>`<details class="q" id="${x.id}"${open?' open':''}><summary><span class="num">${esc(x.n)}</span><span>${esc(x.q)}</span>${status(x.id)}</summary><div class="a">${x.h}${['sheet','frame'].includes(x.k)?'':marks(x.id)}</div></details>`;
+const block=(x,open)=>`<details class="q" id="${x.id}"${open?' open':''}><summary><span class="num">${esc(x.n)}</span><span>${esc(x.q)}</span>${status(x.id)}</summary><div class="a">${x.k==='kase'?`<p class="mute">Задание</p>${x.f}<p class="mute">Ответ</p>`:''}${x.h}${['sheet','frame'].includes(x.k)?'':marks(x.id)}</div></details>`;
 const bar=c=>`<div class="bar" role="img" aria-label="Знаю ${c.yes} из ${c.all}, повторить ${c.no}"><i style="width:${c.yes/c.all*100}%"></i><i style="width:${c.no/c.all*100}%"></i></div>`;
 
 /* ---------- Экзамены ---------- */
