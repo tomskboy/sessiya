@@ -306,3 +306,29 @@ nav a{display:flex;align-items:center;gap:8px}
 main>.note{text-align:center}
 .shelf-info summary{list-style:none;-webkit-tap-highlight-color:transparent}.shelf-info summary::-webkit-details-marker{display:none}.shelf-info summary::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 3px 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.shelf-info details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 .card .ru{font-size:16px;margin:14px 0 6px}.bar-top [data-mru]{margin:4px 0 0}.card .full p{margin:6px 0}
+
+/* Маршрут: извилистая тропа с этапами */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.way-sum{margin:6px 0 4px;max-width:62ch}.top h1+.chips+p{margin-top:12px}
+.path{--node:60px;--amp:70px;list-style:none;margin:16px 0 0;padding:0;max-width:760px}
+.stop{position:relative;padding-bottom:30px}
+.trail{position:absolute;left:calc(var(--node)/2);top:calc(var(--node)/2);width:var(--amp);height:100%;overflow:visible;pointer-events:none}
+.trail path{fill:none;stroke:var(--line);stroke-width:7;stroke-linecap:round;stroke-dasharray:.1 15;vector-effect:non-scaling-stroke}
+.stop.ok .trail path{stroke:var(--tone);stroke-dasharray:none}
+.path summary,.last{position:relative;display:grid;grid-template-columns:calc(var(--node) + var(--amp)) minmax(0,1fr);gap:18px;align-items:center;min-height:var(--node);cursor:pointer;list-style:none;border-radius:var(--r)}.last{cursor:default}
+.path summary::-webkit-details-marker{display:none}
+.node{box-sizing:border-box;width:var(--node);height:var(--node);margin-left:calc(var(--k)*var(--amp));padding:5px;border-radius:50%;background:conic-gradient(var(--ok) var(--p,0%),var(--line) 0)}
+.node i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--paper);color:var(--ink);font:700 21px/1 var(--head)}
+.stop.now .node{box-shadow:0 0 0 7px color-mix(in srgb,var(--tone) 45%,transparent)}
+.stop.now .node i,.stop.ok .node,.stop.ok .node i{background:var(--tone);color:#1d2450}
+.node .ic{width:30px;height:30px}.cloth-f{fill:currentColor}
+.about b{display:block;font:700 19px/1.25 var(--head)}.about small{display:block;color:var(--mute);font-size:15.5px;margin-top:3px}
+.about em{display:inline-block;font:600 15px/1 var(--text);color:#1d2450;background:var(--tone);padding:7px 20px 7px 11px;margin-bottom:8px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 50%,100% 100%,0 100%)}
+.path summary:hover .about b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.steps-in{margin-left:calc(var(--node) + var(--amp) + 18px);position:relative}.steps-in .row{margin:14px 0 8px}
+.steps-in ul{list-style:none;margin:0;padding:0}.steps-in li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.steps-in li:last-child{border:0}
+.steps-in li a{display:flex;gap:10px;flex:1;padding:11px 0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.steps-in li a:hover{color:var(--pen)}.steps-in li a span{flex:none;min-width:30px;color:var(--pen);font-weight:600}
+.stop.end{padding-bottom:8px}
+.raise{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--tone);color:#1d2450;display:grid;place-items:center}.raise .ic{width:40px;height:40px}
+@media(prefers-reduced-motion:no-preference){.raise .cloth-f{animation:raise .7s cubic-bezier(.2,.9,.3,1.2) both}@keyframes raise{from{transform:translateY(26px)}}}
+@media(max-width:820px){.path{--node:52px;--amp:26px}.path summary,.last{gap:14px}.steps-in{margin-left:0;padding-left:calc(var(--node) + var(--amp) + 14px)}.about b{font-size:18px}.stop{padding-bottom:26px}.node i{font-size:19px}}

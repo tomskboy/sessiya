@@ -27,15 +27,18 @@ const chooser=(m,text,ks)=>{main.innerHTML=`<div class="top"><h1>${MODES[m][0]}<
 
 /* ---------- Заучивание ---------- */
 let ln=null;
-function learnMode(k){
+function learnMode(k,n){
  if(!k)return chooser('learn','По шесть вопросов за подход. Выученное вернётся через 1, 3, 7 и 14 дней, чтобы не забылось.',KEYS);
- const pool=learn(k).filter(x=>x.k!=='problem'),q=mix(pool).sort((a,b)=>order(a)-order(b)).slice(0,6);
- ln={k,pool,all:q.length,done:0,ok:0,bad:[],tries:{},q:q.map(x=>({x,t:db.know[x.id]?'recall':'pick'})),view:'ask'};drawLearn()}
+ // Порядок как в маршруте: сначала «Повторить» и то, что пора освежить, потом новое сверху вниз
+ const pool=learn(k).filter(x=>x.k!=='problem'),st=WAY[k][n-1]?n:0,pos=wayPos(k),from=st?WAY[k][st-1].x.filter(x=>x.k!=='problem'):pool,fresh=from.filter(x=>order(x)<3),
+  q=(fresh.length?fresh:from).slice().sort((a,b)=>order(a)-order(b)||pos(a)-pos(b)).slice(0,st?8:6);
+ ln={k,st,pool,all:q.length,done:0,ok:0,bad:[],tries:{},q:q.map(x=>({x,t:db.know[x.id]?'recall':'pick'})),view:'ask'};drawLearn()}
 function options(x){const near=ln.pool.filter(y=>y.id!==x.id&&y.k===x.k),same=mix(near.filter(y=>y.g===x.g)).slice(0,2);return mix([x,...same,...mix(near.filter(y=>!same.includes(y))).slice(0,3-same.length)])}
 const short=x=>{const p=points(x);let s=p[0];for(const z of p.slice(1))if(s.length<28||(s+' '+z).length<105)s+=' '+z;else break;return s};
 function drawLearn(){
- const c=ln.q[0],head=`<div class="top bar-top"><p><a href="#ticket-${ln.k}">${esc(S[ln.k].name)}</a>, заучивание. Выучено ${ln.done} из ${ln.all}</p>${meter(ln.done,ln.all)}</div>`;
- if(!c){main.innerHTML=`${head}<article class="sheet card end"><h1>Подход пройден</h1><p>Знаешь: ${ln.ok}. Повторить: ${ln.bad.length}.</p>${ln.bad.length?`<ul>${ln.bad.map(x=>`<li><a href="${link(x)}">${esc(x.q)}</a></li>`).join('')}</ul>`:''}<div class="row"><button class="main" data-l="again">Следующие шесть</button><a class="btn" href="#ticket-${ln.k}">К списку</a></div></article>`;return}
+ const c=ln.q[0],head=`<div class="top bar-top"><p><a href="#ticket-${ln.k}">${esc(S[ln.k].name)}</a>, ${ln.st?`этап ${ln.st} «${WAY[ln.k][ln.st-1].t}»`:'заучивание'}. Выучено ${ln.done} из ${ln.all}</p>${meter(ln.done,ln.all)}</div>`;
+ if(!c){const s=ln.st&&WAY[ln.k][ln.st-1],ok=s&&stageOk(s),more=ln.st<WAY[ln.k].length;
+  main.innerHTML=`${head}<article class="sheet card end">${ok?`<div class="raise" style="--tone:var(--${ln.k})">${FLAG}</div><h1>Этап ${ln.st} пройден</h1>`:'<h1>Подход пройден</h1>'}<p>Знаешь: ${ln.ok}. Повторить: ${ln.bad.length}.</p>${ln.bad.length?`<ul>${ln.bad.map(x=>`<li><a href="${link(x)}">${esc(x.q)}</a></li>`).join('')}</ul>`:''}<div class="row">${!s?'<button class="main" data-l="again">Следующие шесть</button>':ok?more?`<a class="btn main" href="#learn-${ln.k}-${ln.st+1}">Следующий этап</a>`:'':s.x.some(x=>x.k!=='problem'&&!known(x))?'<button class="main" data-l="again">Продолжить этап</button>':stageBtns(ln.k,ln.st-1).replace(/<a class="btn main".*?<\/a>/,'')}<a class="btn" href="#ticket-${ln.k}">К маршруту</a></div></article>`;return}
  const x=c.x,ask=`<p class="mute">${esc(x.g)}</p><p class="ask">${x.k==='def'?'':x.n+'. '}${esc(x.q)}</p>`;
  if(c.t==='pick'){c.o=c.o||options(x);main.innerHTML=`${head}<article class="sheet card">${ask}<p class="lab">${x.k==='def'?'Что это значит?':'Какая мысль отвечает на вопрос?'}</p><div class="opts">${c.o.map((y,i)=>`<button data-l="opt" data-i="${i}">${esc(short(y))}</button>`).join('')}</div><div class="row"><button data-l="skip">Не знаю</button></div><div class="res" aria-live="polite"></div></article>`;return}
  const p=points(x);
@@ -124,7 +127,7 @@ function learnClick(b,d){
   else if(d.l==='check'){ln.view='check';drawLearn()}
   else if(d.l==='score'){const a=[...main.querySelectorAll('.ticks input')],n=a.filter(x=>x.checked).length,ok=n/a.length>=.6;b.parentNode.remove();a.forEach(x=>x.disabled=true);$('.res',main).innerHTML=`<p><b>${n} из ${a.length}.</b> ${ok?'Засчитано.':'Меньше 60%, вопрос вернётся.'}</p><button class="main" data-l="${ok?'pass':'fail'}">Дальше</button>`;$('.res button',main).focus()}
   else if(d.l==='pass')recallDone(true);else if(d.l==='fail')recallDone(false);
-  else if(d.l==='again')learnMode(ln.k);
+  else if(d.l==='again')learnMode(ln.k,ln.st);
   return true}
  if('open'in d){flip();return true}
  if('hint'in d){$('#hint').innerHTML=hintHtml(tr.q[tr.i]);b.remove();return true}

@@ -7,6 +7,7 @@ const S={
  fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Типовой билет из программы курса: теория (15 баллов), определение (5), пять тестов (10) и задача (30). Экзамен письменный, формат предварительный.',wr:1}};
 const KEYS=Object.keys(S),$=(s,r=document)=>r.querySelector(s),main=$('#main'),byId=new Map(ITEMS.map(x=>[x.id,x]));
 DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:g||'Определения',q:t,h:`<p class="ask">${d}</p>`}));
+buildWay();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db={side:'on',hi:0,know:{},box:{},at:{},best:{},wrong:[],look:''};
 try{db=Object.assign(db,JSON.parse(localStorage.getItem('session-v1')||'{}'))}catch(e){}
@@ -42,7 +43,7 @@ function home(){
  ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,5).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>5?`<p class="mute note">И ещё ${again.length-5}. Все они открываются по надписи «Повторить» под полкой.</p>`:''}`:''}`;
 }
 const SHORT={met:'Методы',str:'Стратегия',eth:'Этика',inn:'Инновации',fin:'Финансы'};
-const HELP=`<section class="sheet help"><h2>Как пользоваться</h2><p>Выбери предмет на полке и нажми «Начать учить»: сайт спросит шесть вопросов и потом вернёт то, что не запомнилось. Ответы на английском, рядом пояснение по-русски. Цвет на корешке растёт, когда ты отмечаешь «Знаю».</p><div class="row"><button data-hi>Понятно</button></div></section>`;
+const HELP=`<section class="sheet help"><h2>Как пользоваться</h2><p>Выбери предмет на полке и нажми «Начать учить»: сайт спросит шесть вопросов и потом вернёт то, что не запомнилось. Порядок тем смотри в маршруте предмета. Ответы на английском, рядом пояснение по-русски. Цвет на корешке растёт, когда ты отмечаешь «Знаю».</p><div class="row"><button data-hi>Понятно</button></div></section>`;
 const LIST={met:'Вопросы',str:'Вопросы',eth:'Билеты',inn:'Задания',fin:'Билет и вопросы'};
 const day2=s=>s.slice(0,10),time=s=>s.slice(11,16);
 
@@ -72,8 +73,11 @@ function rows(k,part){
  return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
 }
 let lf='',cur=[];
+const tabsOf=k=>[['','По шагам'],...(PARTS[k]||[['all',LIST[k]]])];
+const head=(k,on)=>`<div class="top"><h1>${esc(S[k].name)}</h1><div class="chips fit" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="ticket-${s}" aria-pressed="${s===k}">${SHORT[s]}</button>`).join('')}</div><p>${S[k].fmt}</p><div class="chips fit" role="group" aria-label="Что показать">${tabsOf(k).map(p=>`<button data-go="ticket-${k}${p[0]?'-'+p[0]:''}" aria-pressed="${p[0]===on}">${p[1]}</button>`).join('')}</div>`;
 function list(k,rest,keep){
  if(!keep)lf='';
+ if(!rest){main.innerHTML=`${head(k,'')}</div>${way(k)}<h2>Другие режимы</h2>${tiles(k)}`;return}
  const ps=PARTS[k],part=ps?(ps.find(p=>p[0]===rest)||[/^t\d/.test(rest)?'theory':/^k\d/.test(rest)?'kase':/^\d/.test(rest)&&k==='fin'?'problem':ps[0][0]])[0]:'';
  let body='',rs=[];
  if(part==='model'){const m=MODEL,d=byId.get('def-'+m.d);body=`<article class="sheet paper"><h2>Типовой экзаменационный билет</h2>${lab('Вопрос 1, 15 баллов')}<p class="ask">${esc(m.t)}</p><div class="a">${m.h}</div>${lab('Вопрос 2, 5 баллов')}<p class="ask">Минимальная приемлемая доходность при выборе инвестиционных проектов организации.</p><div class="a">${d.h}</div>${lab('Вопрос 3, пять тестов, 10 баллов')}<p class="mute">Первый тест в программе дан без вариантов ответа.</p>${m.x.map((x,j)=>key(x,'3.'+(j+1))).join('')}${lab('Вопрос 4, задача, 30 баллов')}<p class="ask">${esc(m.pq)}</p><div class="a">${m.ph}</div></article>`}
@@ -83,7 +87,7 @@ function list(k,rest,keep){
  const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total&&(lf||num(0)<total)?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
  if(lf)rs=rs.filter(r=>(db.know[r.st]||0)===ST.find(x=>x[0]===lf)[1]);
  const extra=part==='kase'?'<a class="btn main" href="#train-'+k+'-kase">Учить кейсы карточками</a>':part==='problem'?'<a class="btn" href="#q-fin-f">Все формулы</a>':k==='inn'?'<a class="btn" href="#q-inn-facts">Сначала заполни факты</a>':'';
- main.innerHTML=`<div class="top"><h1>${esc(S[k].name)}</h1><div class="chips fit" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="ticket-${s}" aria-pressed="${s===k}">${SHORT[s]}</button>`).join('')}</div><p>${S[k].fmt}</p>${tiles(k)}<h2>${LIST[k]}</h2>${ps?`<div class="chips fit" role="group" aria-label="Часть билета">${ps.map(p=>`<button data-go="ticket-${k}-${p[0]}" aria-pressed="${p[0]===part}">${p[1]}</button>`).join('')}</div>`:''}</div>
+ main.innerHTML=`${head(k,part||'all')}${tiles(k)}</div>
  ${flt}${rs.length?`<div class="nums" role="group" aria-label="Перейти к номеру">${rs.map(r=>`<button data-jump="${r.id}" data-num="${r.st}" class="d${db.know[r.st]||0}">${r.n}</button>`).join('')}</div>`:''}
  <div class="row tools">${rs.length?'<button data-all>Открыть все ответы</button>':''}${extra}<a class="btn" href="#draw-${k}">Тянуть билет</a></div>
  <div class="list">${rs.length?rs.map(r=>r.html).join(''):total?'<p>В этой группе пока пусто.</p>':body}</div>`;
@@ -141,7 +145,7 @@ function route(){
  else if(a==='q'&&byId.has(b)){const x=byId.get(b);nav='';if(x.k==='def'){main.innerHTML=`<div class="top"><p><a href="#s-fin">${S.fin.name}</a>, определение</p><h1>${esc(x.q)}</h1>${x.h}${marks(x.id)}</div>`}else subject(x.s,b)}
  else if(a==='t'&&TESTS[+b]){nav='test';main.innerHTML=`<div class="top"><h1>Тест</h1></div><article class="sheet card" data-test="${+b}">${testHtml(+b)}</article>`}
  else if(a==='train'){const[k,st]=(b||'').split('-');KIND[st]?train(k,st):train(S[k]?k:null,'',st);nav='train'}
- else if(a==='learn'){learnMode(sub);nav='learn'}
+ else if(a==='learn'){const[k,n]=(b||'').split('-');learnMode(S[k]?k:null,+n||0);nav='learn'}
  else if(a==='match'){match(sub);nav='learn'}
  else if(a==='solve'){solve(b);nav='learn'}
  else if(a==='ticket'){const[k,...x]=(b||'').split('-');list(S[k]?k:KEYS.find(k=>new Date(S[k].at)>new Date())||'met',x.join('-'));nav='ticket'}
