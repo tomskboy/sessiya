@@ -37,7 +37,7 @@ function drawLearn(){
  const x=c.x,ask=`<p class="mute">${esc(x.g)}</p><p class="ask">${x.k==='def'?'':x.n+'. '}${esc(x.q)}</p>`;
  if(c.t==='pick'){c.o=c.o||options(x);main.innerHTML=`${head}<article class="sheet card">${ask}<p class="lab">${x.k==='def'?'Что это значит?':'Что здесь главное?'}</p><div class="opts">${c.o.map((y,i)=>`<button data-l="opt" data-i="${i}">${esc(short(y))}</button>`).join('')}</div><div class="row"><button data-l="skip">Не знаю</button></div><div class="res" aria-live="polite"></div></article>`;return}
  const p=points(x);
- main.innerHTML=`${head}<article class="sheet card">${ask}${ln.view==='ask'?`<p>Ответь вслух или на бумаге, потом сверь.</p><div id="hint"></div><div class="row"><button class="main" data-l="check">Сверить</button><button data-l="hint">Подсказка</button></div>`:
+ main.innerHTML=`${head}<article class="sheet card">${ask}${ln.view==='ask'?`<p>${S[ln.k].wr?'Экзамен письменный: напиши ответ на бумаге, потом сверь.':'Ответь вслух, потом сверь.'}</p><div id="hint"></div><div class="row"><button class="main" data-l="check">Сверить</button><button data-l="hint">Подсказка</button></div>`:
  p.length>1?`<p class="lab">Отметь, что получилось вспомнить</p><div class="ticks">${p.map(z=>`<label><input type="checkbox"><span>${esc(z)}</span></label>`).join('')}</div><details class="full"><summary>Весь ответ</summary><div class="a">${x.h}</div></details><div class="row"><button class="main" data-l="score">Готово</button></div><div class="res" aria-live="polite"></div>`:
  `<div class="a">${x.h}</div><div class="row"><button class="no" data-l="fail">Повторить</button><button class="yes" data-l="pass">Знаю</button></div>`}</article>`}
 const back=(e,pos)=>ln.q.splice(Math.min(pos,ln.q.length),0,e);
@@ -51,7 +51,7 @@ function pickDone(i){const c=ln.q[0],box=$('.card',main),j=c.o.indexOf(c.x),ok=i
 
 /* ---------- Карточки ---------- */
 let tr=null;
-const KIND={theory:'Теория',problem:'Задачи',def:'Определения',case:'Практика',game:'Бизнес-игра',model:'Модели'};
+const KIND={theory:'Теория',problem:'Задачи',def:'Определения',case:'Практика',kase:'Кейсы',game:'Бизнес-игра',model:'Модели'};
 function train(k,kind,st){
  if(!k)return chooser('train','Прочитай вопрос, ответь вслух, переверни карточку. Сначала идут вопросы с отметкой «Повторить».',KEYS);
  const sv=ST.find(x=>x[0]===st),pool=learn(k).filter(x=>(!kind||x.k===kind)&&(!sv||(db.know[x.id]||0)===sv[1]));
@@ -62,7 +62,7 @@ function drawTrain(){
  if(!n){main.innerHTML=`<div class="top"><h1>Здесь пусто</h1><p>В этой группе нет карточек.</p>${chips}<div class="row"><a class="btn main" href="#train-${tr.k}">Все карточки предмета</a></div></div>`;return}
  const head=`<div class="top bar-top"><p><a href="#ticket-${tr.k}">${esc(S[tr.k].name)}</a>, ${tr.st?`«${ST.find(y=>y[0]===tr.st)[2]}», `:''}карточка ${Math.min(tr.i+1,n)} из ${n}</p>${meter(tr.i,n)}${chips}</div>`;
  if(!x){const no=tr.q.filter(y=>db.know[y.id]===1).length;main.innerHTML=`${head}<article class="sheet card end"><h1>Круг пройден</h1><p>Знаешь: ${n-no}. Повторить: ${no}.</p><div class="row"><button class="main" data-again>${no?'Начать с трудных':'Ещё круг'}</button><a class="btn" href="#ticket-${tr.k}">К списку</a></div></article>`;return}
- const front=`<p class="ask">${x.n&&x.k!=='def'?esc(x.n)+'. ':''}${x.k==='problem'?strip(x.f):esc(x.q)}</p>`;
+ const front=`<p class="ask">${x.n&&x.k!=='def'?esc(x.n)+'. ':''}${x.k==='problem'?strip(x.f):esc(x.q)}${x.k==='kase'&&!tr.open?`<span class="kase">${strip(x.f)}</span>`:''}</p>`;
  main.innerHTML=`${head}<div class="pile${n-tr.i>2?' p2':n-tr.i>1?' p1':''}"><article class="sheet card flash${tr.open?' back':''}" data-flash><p class="mute">${esc(x.g)}</p>${tr.open?`${front}${x.k==='problem'||x.k==='def'?`<div class="a">${x.h}</div>`:`<ul class="points">${points(x).map(z=>`<li>${esc(z)}</li>`).join('')}</ul><details class="full"><summary>Весь ответ</summary><div class="a">${x.h}</div></details>`}`:`${front}<div id="hint"></div>`}</article></div>
  <div class="row deckbar">${tr.open?'<button class="no" data-ans="1">Повторить</button><button class="yes" data-ans="2">Знаю</button>':`<button class="main" data-open>Перевернуть</button>${x.k==='problem'?`<a class="btn" href="#solve-${x.n}">Решать по шагам</a>`:x.k==='def'?'':'<button data-hint>Подсказка</button>'}`}${tr.i?'<button data-undo>Вернуть прошлую</button>':''}</div>
  <p class="kbd">Пробел: перевернуть. Стрелка влево: повторить, вправо: знаю.</p>`}

@@ -221,3 +221,4 @@ footer button{padding:7px 14px}footer button[aria-pressed=true]{background:var(-
 :is([data-look=study],[data-look=night]) .mode{border-bottom-color:var(--tone)}
 /* Телефон на боку: шапка уезжает, чтобы не съедать высоту */
 @media(max-height:480px){header{position:static}html{scroll-padding-top:10px}nav a{padding-block:8px}.flash,.card{min-height:0}.bar-top{padding-top:12px}}
+.kase{display:block;font-size:17px;font-weight:400;line-height:1.5;margin-top:12px;color:var(--ink)}

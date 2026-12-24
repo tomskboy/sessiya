@@ -1,10 +1,10 @@
 'use strict';
 const S={
- met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',fmt:'Билетов Шипкова не прислала, только список из 25 вопросов. Устно или письменно, в письме не сказано.'},
- str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',fmt:'Билетов Видуши не прислала, только 35 примерных вопросов. Сколько их в билете, в письме не сказано.'},
- eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'Краснов прислал все 30 билетов. В каждом теория на 20 баллов, пять тестов на 10 и практическое задание на 30.'},
+ met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',wr:1,fmt:'Билетов Шипкова не прислала, только список из 25 вопросов. По словам одногруппников, экзамен письменный: теория и кейс. Уточни на консультации.'},
+ str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Видуши прислала 35 примерных вопросов. По словам одногруппников, экзамен письменный и по билетам. Кроме теории может быть определение или кейс, уточни на консультации.'},
+ eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'Краснов прислал все 30 билетов. В каждом теория на 20 баллов, пять тестов на 10 и практическое задание на 30. Экзамен, скорее всего, устный.'},
  inn:{name:'Инновации и цифровая трансформация',who:'Серышев',at:'2027-01-23T10:00+03:00',room:'ВМ/131',cons:'21 января, 17:20, ВМ/148',fmt:'Номеров билетов нет, есть 12 практических заданий. Экзамен устный, без теории и тестов. Отвечать нужно по своим работам, принеси их с собой. Несданное принимают до 20 января.'},
- fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Билетов Бердникова не прислала, но в программе курса есть типовой: теория 15 баллов, определение 5, пять тестов 10, задача 30.'}};
+ fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Билетов Бердникова не прислала, но в программе курса есть типовой: теория 15 баллов, определение 5, пять тестов 10, задача 30. По словам одногруппников, экзамен письменный. «Practical cases» у Бердниковой это задачи.',wr:1}};
 const KEYS=Object.keys(S),$=(s,r=document)=>r.querySelector(s),main=$('#main'),byId=new Map(ITEMS.map(x=>[x.id,x]));
 DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:g||'Определения',q:t,h:`<p class="ask">${d}</p>`}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,19 +63,20 @@ function subject(k,openId){
 /* ---------- Билеты списком ---------- */
 const bare=f=>f.replace(/^<p>|<\/p>$/g,''),lab=s=>`<p class="lab">${s}</p>`;
 const key=(i,n)=>{const t=TESTS[i],ok=right(t);return`<div class="key-t"><p>${n?`<b>${n}.</b> `:''}${t.tf?'True or false? ':''}${esc(t.q)}</p>${t.a===null?'<p class="ok">People, profit, planet</p>':`<ul>${t.o.map((o,j)=>`<li${ok.includes(j)?' class="ok"':''}>${t.tf?'':'ABCDE'[j]+'. '}${esc(o)}</li>`).join('')}</ul>`}${t.w?`<p class="mute">${esc(t.w[0].toUpperCase()+t.w.slice(1))}.</p>`:''}</div>`};
-const PARTS={fin:[['model','Типовой билет'],['theory','Теория'],['defs','Определения'],['tests','Тесты'],['problem','Задачи']]};
+const TK=[['theory','Теория'],['kase','Кейсы']];
+const PARTS={met:TK,str:TK,fin:[['model','Типовой билет'],['theory','Теория'],['defs','Определения'],['tests','Тесты'],['problem','Задачи']]};
 // Строка списка: номер, задание, внутри ответ
 const line=(id,n,q,body,st,sub)=>`<details class="q" id="${id}"><summary><span class="num">${n}</span><span>${q}${sub?`<small>${sub}</small>`:''}</span>${status(st)}</summary><div class="a">${body}</div></details>`;
 function rows(k,part){
  if(k==='eth')return CARDS.map((c,i)=>{const t=byId.get('eth-'+(i+1)),p=byId.get(c.p);return{id:'eth-'+(i+1),n:i+1,st:t.id,html:line('n-eth-'+(i+1),i+1,esc(c.t),lab('Теоретический вопрос, 20 баллов')+t.h+marks(t.id)+lab('Тесты, 10 баллов')+c.x.map((x,j)=>key(x,j+1)).join('')+lab('Практическое задание, 30 баллов')+`<p class="ask">${esc(c.pq)}</p>`+p.h+marks(p.id),t.id,'Практика: '+esc(p.q))}});
- let a=ITEMS.filter(x=>x.s===k&&(k==='fin'?x.k===part:!['sheet','frame'].includes(x.k))).sort((a,b)=>parseInt(a.n.replace(/\D/g,''))-parseInt(b.n.replace(/\D/g,'')));
- if(part==='theory'){const i=a.findIndex(x=>x.n==='Т18');a.splice(i+1,0,Object.assign({},byId.get('fin-t3'),{n:'Т19',f:T19,twin:1}))}
+ let a=ITEMS.filter(x=>x.s===k&&(PARTS[k]?x.k===part:!['sheet','frame'].includes(x.k))).sort((a,b)=>parseInt(a.n.replace(/\D/g,''))-parseInt(b.n.replace(/\D/g,'')));
+ if(k==='fin'&&part==='theory'){const i=a.findIndex(x=>x.n==='Т18');a.splice(i+1,0,Object.assign({},byId.get('fin-t3'),{n:'Т19',f:T19,twin:1}))}
  return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
 }
 let lf='',cur=[];
 function list(k,rest,keep){
  if(!keep)lf='';
- const ps=PARTS[k],part=ps?(ps.find(p=>p[0]===rest)||[/^t\d/.test(rest)?'theory':/^\d/.test(rest)?'problem':'model'])[0]:'';
+ const ps=PARTS[k],part=ps?(ps.find(p=>p[0]===rest)||[/^t\d/.test(rest)?'theory':/^k\d/.test(rest)?'kase':/^\d/.test(rest)&&k==='fin'?'problem':ps[0][0]])[0]:'';
  let body='',rs=[];
  if(part==='model'){const m=MODEL,d=byId.get('def-'+m.d);body=`<article class="sheet paper"><h2>Типовой экзаменационный билет</h2>${lab('Вопрос 1, 15 баллов')}<p class="ask">${esc(m.t)}</p><div class="a">${m.h}</div>${lab('Вопрос 2, 5 баллов')}<p class="ask">Минимальная приемлемая доходность при выборе инвестиционных проектов организации.</p><div class="a">${d.h}</div>${lab('Вопрос 3, пять тестов, 10 баллов')}<p class="mute">Первый тест в программе дан без вариантов ответа.</p>${m.x.map((x,j)=>key(x,'3.'+(j+1))).join('')}${lab('Вопрос 4, задача, 30 баллов')}<p class="ask">${esc(m.pq)}</p><div class="a">${m.ph}</div></article>`}
  else if(part==='defs')body=[0,1].map(z=>`<h3>${z?'Ещё из программы курса':'Из списка Бердниковой'}</h3><ol class="defs"${z?` start="${DEFS.filter(d=>!d[2]).length+1}"`:''}>${DEFS.filter(d=>!d[2]===!z).map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}</li>`).join('')}</ol>`).join('');
@@ -83,7 +84,7 @@ function list(k,rest,keep){
  else{rs=rows(k,part);cur=[k,part]}
  const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
  if(lf)rs=rs.filter(r=>(db.know[r.st]||0)===ST.find(x=>x[0]===lf)[1]);
- const extra=part==='problem'?'<a class="btn" href="#q-fin-f">Все формулы</a>':k==='inn'?'<a class="btn" href="#q-inn-facts">Сначала заполни факты</a>':'';
+ const extra=part==='kase'?'<a class="btn main" href="#train-'+k+'-kase">Учить кейсы карточками</a>':part==='problem'?'<a class="btn" href="#q-fin-f">Все формулы</a>':k==='inn'?'<a class="btn" href="#q-inn-facts">Сначала заполни факты</a>':'';
  main.innerHTML=`<div class="top"><h1>${esc(S[k].name)}</h1><div class="chips fit" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="ticket-${s}" aria-pressed="${s===k}">${SHORT[s]}</button>`).join('')}</div><p>${S[k].fmt}</p>${tiles(k)}<h2>${LIST[k]}</h2>${ps?`<div class="chips fit" role="group" aria-label="Часть билета">${ps.map(p=>`<button data-go="ticket-${k}-${p[0]}" aria-pressed="${p[0]===part}">${p[1]}</button>`).join('')}</div>`:''}</div>
  ${flt}${rs.length?`<div class="nums" role="group" aria-label="Перейти к номеру">${rs.map(r=>`<button data-jump="${r.id}" data-num="${r.st}" class="d${db.know[r.st]||0}">${r.n}</button>`).join('')}</div>`:''}
  <div class="row tools">${rs.length?'<button data-all>Открыть все ответы</button>':''}${extra}<a class="btn" href="#draw-${k}">Тянуть билет</a></div>
@@ -140,7 +141,7 @@ function route(){
  if(a==='s'&&sub){subject(sub);nav=''}
  else if(a==='q'&&byId.has(b)){const x=byId.get(b);nav='';if(x.k==='def'){main.innerHTML=`<div class="top"><p><a href="#s-fin">${S.fin.name}</a>, определение</p><h1>${esc(x.q)}</h1>${x.h}${marks(x.id)}</div>`}else subject(x.s,b)}
  else if(a==='t'&&TESTS[+b]){nav='test';main.innerHTML=`<div class="top"><h1>Тест</h1></div><article class="sheet card" data-test="${+b}">${testHtml(+b)}</article>`}
- else if(a==='train'){const[k,st]=(b||'').split('-');train(S[k]?k:null,'',st);nav='train'}
+ else if(a==='train'){const[k,st]=(b||'').split('-');KIND[st]?train(k,st):train(S[k]?k:null,'',st);nav='train'}
  else if(a==='learn'){learnMode(sub);nav='learn'}
  else if(a==='match'){match(sub);nav='learn'}
  else if(a==='solve'){solve(b);nav='learn'}
