@@ -8,13 +8,15 @@ const S={
 const KEYS=Object.keys(S),$=(s,r=document)=>r.querySelector(s),main=$('#main'),byId=new Map(ITEMS.map(x=>[x.id,x]));
 DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:g||'Определения',q:t,h:`<p class="ask">${d}</p>`}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db={hi:0,know:{},box:{},at:{},best:{},wrong:[],look:''};
+let db={side:'on',hi:0,know:{},box:{},at:{},best:{},wrong:[],look:''};
 try{db=Object.assign(db,JSON.parse(localStorage.getItem('session-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('session-v1',JSON.stringify(db))}catch(e){}};
 const looks=['study','night','desk','marker'];
 function look(v){document.documentElement.dataset.look=v;document.querySelectorAll('[data-look-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lookSet===v));$('meta[name=theme-color]').content={study:'#ffffff',desk:'#0f4132',marker:'#ffffff',night:'#12151c'}[v]}
 const urlLook=new URLSearchParams(location.search).get('look');
 look(looks.includes(urlLook)?urlLook:db.look||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'study'));
+edge(db.side==='off');
+$('#edge').addEventListener('click',()=>{db.side=db.side==='off'?'on':'off';save();edge(db.side==='off');fitNav()});
 $('footer').addEventListener('click',e=>{const v=e.target.dataset.lookSet;if(v){db.look=v;save();look(v)}});
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};

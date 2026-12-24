@@ -34,3 +34,5 @@ const NAVI={
 const svg=(d,c='')=>`<svg class="ic ${c}" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
 document.querySelectorAll('nav [data-nav]').forEach(a=>a.insertAdjacentHTML('afterbegin',svg(NAVI[a.dataset.nav])));
 function side(nav,k){const now=new Date();$('#side').innerHTML=[['home','#','Главная'],['learn','#learn','Учить'],['train','#train','Карточки'],['test','#test','Тесты']].map(([n,h,t])=>`<a href="${h}"${nav===n&&!k?' aria-current="page"':''}>${svg(NAVI[n])}<span>${t}</span></a>`).join('')+`<h2>Предметы</h2>`+KEYS.map(s=>{const n=daysTo(s),past=new Date(S[s].at)<=now;return`<a class="sub" style="--tone:var(--${s})" href="#ticket-${s}"${k===s?' aria-current="page"':''}>${svg(ICON[s])}<span>${SHORT[s]}</span><small>${past?'сдан':n?n+' дн.':'сегодня'}</small></a>`}).join('')}
+// Линия у панели: нажатие прячет панель, меню переезжает наверх
+function edge(off){document.documentElement.dataset.side=off?'off':'on';const b=$('#edge');b.setAttribute('aria-expanded',!off);b.setAttribute('aria-label',off?'Показать панель':'Скрыть панель');b.title=off?'Показать панель':'Скрыть панель'}
