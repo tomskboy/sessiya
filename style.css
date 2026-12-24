@@ -305,3 +305,4 @@ nav a{display:flex;align-items:center;gap:8px}
 .shelf-h,.shelf-info{text-align:center}.shelf-info .row,.shelf-info .counts{justify-content:center}.shelf-info .bar{margin-inline:auto}.shelf-info details p{max-width:62ch;margin-inline:auto}.shelf-info summary{display:inline-block}
 main>.note{text-align:center}
 .shelf-info summary{list-style:none;-webkit-tap-highlight-color:transparent}.shelf-info summary::-webkit-details-marker{display:none}.shelf-info summary::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 3px 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.shelf-info details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.card .ru{font-size:16px;margin:14px 0 6px}.bar-top [data-mru]{margin:4px 0 0}.card .full p{margin:6px 0}
