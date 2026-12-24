@@ -34,18 +34,13 @@ const bar=c=>`<div class="bar" role="img" aria-label="Знаю ${c.yes} из ${c
 
 /* ---------- Экзамены ---------- */
 function home(){
- const now=new Date(),t=iso(now),next=KEYS.find(k=>new Date(S[k].at)>now);
+ const now=new Date();
  const again=KEYS.filter(k=>new Date(S[k].at)>now).flatMap(k=>learn(k).filter(x=>db.know[x.id]===1));
- let hero='<h1>Сессия сдана</h1><p>Все пять экзаменов позади.</p>';
- if(next){const e=S[next],n=Math.round((new Date(day2(e.at)+'T12:00')-new Date(t+'T12:00'))/864e5);
-  hero=`<div class="sheet" style="--tone:var(--${next})"><h2>${esc(e.name)}</h2><p class="big">${n?`${n} <small>${plural(n,'день','дня','дней')}</small>`:'Сегодня'}</p><p>${day(e.at,{weekday:'long',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</p><p class="mute">Консультация: ${e.cons}</p></div><div><h2>Что будет на экзамене</h2><p>${e.fmt}</p><div class="row"><a class="btn main" href="#learn-${next}">Начать учить</a><a class="btn" href="#ticket-${next}">${LIST[next]} и ответы</a></div></div>`}
- main.innerHTML=`<section class="cloth"><div class="hero">${hero}</div></section>${db.hi?'':HELP}
- <h2>Экзамены</h2>${KEYS.map(k=>{const e=S[k];return`<div class="subj" style="--tone:var(--${k})"><div><h3><a href="#ticket-${k}">${esc(e.name)}</a></h3><span class="mute">${day(e.at,{weekday:'short',day:'numeric',month:'long'})}, ${time(e.at)}, ${e.room}</span></div><div>${counts(k)}</div><div class="row"><a class="btn" href="#learn-${k}">Учить</a><a class="btn" href="#ticket-${k}">${LIST[k]}</a></div></div>`}).join('')}
- <p class="mute note">Даты взяты из расписания на ruz.fa.ru 25 декабря. Перед каждым экзаменом сверь их ещё раз.</p>
- ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,8).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>8?`<p class="mute note">И ещё ${again.length-8}. Все они открываются по надписи «Повторить» у предмета.</p>`:''}`:''}`;
+ main.innerHTML=`${shelf()}${db.hi?'':HELP}<p class="mute note">Даты из расписания на ruz.fa.ru от 25 декабря, перед экзаменом сверь их ещё раз.</p>
+ ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,5).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>5?`<p class="mute note">И ещё ${again.length-5}. Все они открываются по надписи «Повторить» под полкой.</p>`:''}`:''}`;
 }
 const SHORT={met:'Методы',str:'Стратегия',eth:'Этика',inn:'Инновации',fin:'Финансы'};
-const HELP=`<section class="sheet help"><h2>Как пользоваться</h2><ol><li><b>Билеты.</b> Все вопросы с ответами. Полный ответ на английском, под ним коротко по-русски, чтобы понять суть.</li><li><b>Учить.</b> Сайт спрашивает по шесть вопросов и сам возвращает то, что ещё не запомнилось. Начни отсюда.</li><li><b>Карточки и тесты.</b> Чтобы быстро проверить себя.</li></ol><p>Под ответом нажимай «Знаю» или «Повторить»: по этим отметкам видно, что осталось выучить. Они хранятся только на твоём устройстве.</p><div class="row"><button data-hi>Понятно</button></div></section>`;
+const HELP=`<section class="sheet help"><h2>Как пользоваться</h2><p>Выбери предмет на полке и нажми «Начать учить»: сайт спросит шесть вопросов и потом вернёт то, что не запомнилось. Полные ответы на английском, суть коротко по-русски. Цвет на корешке растёт, когда ты отмечаешь «Знаю».</p><div class="row"><button data-hi>Понятно</button></div></section>`;
 const LIST={met:'Вопросы',str:'Вопросы',eth:'Билеты',inn:'Задания',fin:'Билет и вопросы'};
 const day2=s=>s.slice(0,10),time=s=>s.slice(11,16);
 
@@ -83,7 +78,7 @@ function list(k,rest,keep){
  else if(part==='defs')body=[0,1].map(z=>`<h3>${z?'Ещё из программы курса':'Из списка Бердниковой'}</h3><ol class="defs"${z?` start="${DEFS.filter(d=>!d[2]).length+1}"`:''}>${DEFS.filter(d=>!d[2]===!z).map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}</li>`).join('')}</ol>`).join('');
  else if(part==='tests')body='<p class="mute">Вопросы из программы курса. Ключа в ней нет, ответы мои.</p>'+TESTS.map((t,i)=>t.s==='fin'?i:-1).filter(i=>i>=0).map((i,n)=>key(i,n+1)).join('');
  else{rs=rows(k,part);cur=[k,part]}
- const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
+ const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total&&(lf||num(0)<total)?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
  if(lf)rs=rs.filter(r=>(db.know[r.st]||0)===ST.find(x=>x[0]===lf)[1]);
  const extra=part==='kase'?'<a class="btn main" href="#train-'+k+'-kase">Учить кейсы карточками</a>':part==='problem'?'<a class="btn" href="#q-fin-f">Все формулы</a>':k==='inn'?'<a class="btn" href="#q-inn-facts">Сначала заполни факты</a>':'';
  main.innerHTML=`<div class="top"><h1>${esc(S[k].name)}</h1><div class="chips fit" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="ticket-${s}" aria-pressed="${s===k}">${SHORT[s]}</button>`).join('')}</div><p>${S[k].fmt}</p>${tiles(k)}<h2>${LIST[k]}</h2>${ps?`<div class="chips fit" role="group" aria-label="Часть билета">${ps.map(p=>`<button data-go="ticket-${k}-${p[0]}" aria-pressed="${p[0]===part}">${p[1]}</button>`).join('')}</div>`:''}</div>
@@ -135,6 +130,7 @@ function search(v){
  main.innerHTML=`<div class="top"><h1>${near?'Точного совпадения нет':r.length?`Найдено: ${r.length}`:'Ничего не нашлось'}</h1>${near?'<p>Вот ответы, где есть хотя бы одно слово.</p>':''}${r.length?'':'<p>Попробуй одно слово вместо фразы или английский термин: например, stakeholder.</p>'}</div>`+r.slice(0,60).map(([,d])=>{const f=ws.flat().map(w=>d.t.indexOf(w)).filter(p=>p>=0),p=Math.max(0,(f.length?Math.min(...f):0)-60);return`<a class="hit" href="${d.test!==undefined?'#t-'+d.test:link(d.x)}"><b>${esc(S[d.x.s].name)}${d.test!==undefined?', тест':d.x.n?', '+esc(d.x.n):''}</b><br>${light(d.x.q,ws)}<small>${p?'…':''}${light(d.b.slice(p,p+190),ws)}…</small></a>`}).join('')}
 
 /* ---------- Переходы ---------- */
+const cur0=()=>KEYS.find(k=>new Date(S[k].at)>new Date())||'met';
 function route(){
  clearInterval(timer);const h=decodeURIComponent(location.hash.slice(1)),[a,b]=h.split(/-(.*)/),sub=S[b]?b:null;
  if(a!=='search')$('#q').value='';
@@ -154,6 +150,7 @@ function route(){
  else if(h==='help'){main.innerHTML=`<div class="top"></div>${HELP.replace(/<div class="row">.*<\/div>/,'<div class="row"><a class="btn main" href="#">К экзаменам</a></div>')}`;nav=''}
  else home();
  document.querySelectorAll('[data-nav]').forEach(x=>x.dataset.nav===nav?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ side(nav,a==='solve'?'fin':['ticket','learn','train','match','test','draw','s'].includes(a)&&S[(b||'').split('-')[0]]?b.split('-')[0]:a==='ticket'?cur0():a==='q'&&byId.has(b)?byId.get(b).s:'');
  const cur=$('nav [aria-current]'),bar=$('nav');if(cur)bar.scrollLeft=cur.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
  document.querySelectorAll('.chips').forEach(c=>{const b=$('[aria-pressed=true]',c);if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-16});
  if(a!=='q'&&!$('details[open]',main))scrollTo(0,0);
@@ -163,13 +160,16 @@ function fitNav(){const n=$('nav'),a=[...n.querySelectorAll('a')];a.forEach(x=>x
 addEventListener('resize',fitNav);if(document.fonts)document.fonts.ready.then(fitNav);
 addEventListener('hashchange',route);
 main.addEventListener('submit',e=>{if(e.target.matches('.ans')){e.preventDefault();checkAns(e.target)}});
-let touch=null;
+let touch=null,swipe=0;
+main.addEventListener('touchstart',e=>{swipe=e.target.closest('.shelf')?e.touches[0].clientX:0},{passive:true});
+main.addEventListener('touchend',e=>{if(!swipe)return;const x=e.changedTouches[0].clientX-swipe;swipe=0;if(Math.abs(x)>45)stepBook(x<0?1:-1)});
 main.addEventListener('touchstart',e=>{const c=e.target.closest('.flash.back');touch=c&&!e.target.closest('.wrap,.f')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 main.addEventListener('touchend',e=>{if(!touch)return;const x=e.changedTouches[0].clientX-touch[0],y=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(x)>90&&Math.abs(y)<45&&tr&&tr.open)answer(x>0?2:1)});
 $('#q').addEventListener('input',e=>{if(!e.target.value.trim()){return}if(location.hash!=='#search')history.pushState(null,'','#search');document.querySelectorAll('[data-nav]').forEach(x=>x.removeAttribute('aria-current'));search(e.target.value);scrollTo(0,0)});
 $('#find').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
 main.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b){if(e.target.closest('.flash')&&!tr.open&&!getSelection().toString())flip();return}const d=b.dataset;
+ if(d.book){pickBook(d.book);return}
  if(learnClick(b,d))return;
  if(d.mark){const v=+d.mark;setMark(d.id,db.know[d.id]===v?0:v);main.querySelectorAll(`[data-st="${d.id}"]`).forEach(x=>x.outerHTML=status(d.id));main.querySelectorAll(`[data-num="${d.id}"]`).forEach(x=>x.className='d'+(db.know[d.id]||0));main.querySelectorAll('[data-n]').forEach(x=>{const w=rows(...cur);x.textContent=w.filter(r=>(db.know[r.st]||0)===+x.dataset.n).length});main.querySelectorAll(`[data-mark][data-id="${d.id}"]`).forEach(x=>x.setAttribute('aria-pressed',db.know[d.id]===+x.dataset.mark))}
  else if('f'in d){if(d.f==='st')filt.st=filt.st?0:1;else filt.g=d.f==='g'?d.g:'';const y=scrollY;subject(location.hash.startsWith('#q-')?byId.get(location.hash.slice(3)).s:location.hash.slice(3));scrollTo(0,y)}
@@ -194,6 +194,7 @@ main.addEventListener('click',e=>{
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;const typing=/INPUT|TEXTAREA/.test(e.target.tagName);
  if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus();return}
+ if(!typing&&e.target.closest&&e.target.closest('.book')&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();stepBook(e.key==='ArrowRight'?1:-1);return}
  if(!typing)learnKeys(e)});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 route();

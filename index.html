@@ -20,13 +20,14 @@
     <input id="q" type="search" placeholder="Поиск" aria-label="Поиск по всем ответам" autocomplete="off">
   </form>
   <nav aria-label="Разделы">
-    <a href="#" data-nav="home">Экзамены</a>
+    <a href="#" data-nav="home">Главная</a>
     <a href="#ticket" data-nav="ticket">Билеты</a>
     <a href="#learn" data-nav="learn">Учить</a>
     <a href="#train" data-nav="train">Карточки</a>
     <a href="#test" data-nav="test">Тесты</a>
   </nav>
 </header>
+<aside id="side" aria-label="Предметы и режимы"></aside>
 <main id="main" tabindex="-1"></main>
 <footer><a href="#help">Как пользоваться</a><span>Вид:</span>
 <button type="button" data-look-set="study">Светлый</button>
@@ -36,6 +37,7 @@
 </footer>
 <script src="data.js"></script>
 <script src="learn.js"></script>
+<script src="shelf.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
