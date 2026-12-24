@@ -285,6 +285,6 @@ nav a{display:flex;align-items:center;gap:8px}
  [data-look=marker] #side a[aria-current]:not(.sub){background:var(--mark);color:var(--ink)}
 }
 .shelf-h{max-width:760px;margin-inline:auto!important}.spine b{font-size:17px}
-@media(max-width:820px){.mode span{display:none}.mode b{margin:0}.spine b{font-size:14.5px}.spine{padding-top:13px}.spine::before{top:6px}}
+@media(max-width:820px){.mode span{display:none}.mode b{margin:0}.spine b{font-size:14.5px}.spine{padding:11px 0 9px}.spine b{margin-top:4px;padding-top:2px}.spine::before{top:5px}.spine::after{bottom:32px}}
 @media(min-width:1100px){.top>.chips[aria-label="Предмет"]{display:none}}
 .shelf-info .row{align-items:center;gap:8px 22px}.shelf-info .plain{color:inherit!important;font-weight:600;padding:12px 0;text-underline-offset:5px}.shelf-info details>.bar{margin-top:6px}

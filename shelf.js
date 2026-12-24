@@ -12,7 +12,7 @@ function shelf(){
  const now=new Date(),next=KEYS.find(k=>new Date(S[k].at)>now),i=KEYS.indexOf(onShelf=onShelf||next||KEYS[KEYS.length-1]);
  return`<section class="cloth shelf-box"><h1 class="shelf-h">${next?'Ближайший экзамен':'Сессия сдана'}</h1><div class="shelf" role="group" aria-label="Предметы">${KEYS.map((k,j)=>{
   const c=count(k),p=Math.round(c.yes/c.all*100),n=daysTo(k),past=new Date(S[k].at)<=now,on=j===i,d=j-i;
-  return`<button class="book${on?' on':''}" data-book="${k}" aria-pressed="${on}" aria-label="${esc(S[k].name)}, ${past?'экзамен прошёл':n?`${n} ${plural(n,'день','дня','дней')} до экзамена`:'экзамен сегодня'}, выучено ${p}%" style="--tone:var(--${k});--w:${Math.round(46+Math.sqrt(c.all)*2.6)};--h:${[92,100,95,88,98][j]}%;--r:${on?0:Math.max(-34,Math.min(34,-d*13))}deg"><i class="lack" style="height:${100-p}%"></i>
+  return`<button class="book${on?' on':''}" data-book="${k}" aria-pressed="${on}" aria-label="${esc(S[k].name)}, ${past?'экзамен прошёл':n?`${n} ${plural(n,'день','дня','дней')} до экзамена`:'экзамен сегодня'}, выучено ${p}%" style="--tone:var(--${k});--w:${Math.round(46+Math.sqrt(c.all)*2.6)};--h:${[93,98,91,100,96][j]}%;--r:${on?0:Math.max(-34,Math.min(34,-d*13))}deg"><i class="lack" style="height:${100-p}%"></i>
   <span class="spine" aria-hidden="true"><b>${SHORT[k]}</b><em>${past?'✓':day(S[k].at,{day:'2-digit',month:'2-digit'})}</em></span>
   <span class="cover" aria-hidden="true"><b>${SHORT[k]}</b><span class="when">${past?'<strong>✓</strong>сдан':n?`<strong>${n}</strong>${plural(n,'день','дня','дней')}`:'<strong>0</strong>сегодня'}</span></span></button>`}).join('')}</div><div class="board"></div>
  <div class="shelf-info" aria-live="polite">${shelfInfo(onShelf)}</div></section>`}
