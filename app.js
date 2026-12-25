@@ -10,7 +10,7 @@ DEFS.forEach(([t,d,g],i)=>byId.set('def-'+i,{id:'def-'+i,s:'fin',k:'def',n:'',g:
 buildWay();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db={side:'on',hi:0,know:{},box:{},at:{},best:{},wrong:[],look:''};
-try{db=Object.assign(db,JSON.parse(localStorage.getItem('session-v1')||'{}'))}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('session-v1')||'{}');for(const k in db)if(o&&o[k]!=null&&typeof o[k]===typeof db[k]&&Array.isArray(o[k])===Array.isArray(db[k]))db[k]=o[k];db.wrong=db.wrong.filter(i=>TESTS[i])}catch(e){}
 const save=()=>{try{localStorage.setItem('session-v1',JSON.stringify(db))}catch(e){}};
 const looks=['study','night','desk','marker'];
 function look(v){document.documentElement.dataset.look=v;document.querySelectorAll('[data-look-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lookSet===v));$('meta[name=theme-color]').content={study:'#ffffff',desk:'#0f4132',marker:'#ffffff',night:'#12151c'}[v]}
@@ -48,8 +48,9 @@ const LIST={met:'Вопросы',str:'Вопросы',eth:'Билеты',inn:'З
 const day2=s=>s.slice(0,10),time=s=>s.slice(11,16);
 
 /* ---------- Предмет ---------- */
-let filt={g:'',st:0};
+let filt={g:'',st:0},subj='';
 function subject(k,openId){
+ subj=k;
  const e=S[k],all=ITEMS.filter(x=>x.s===k),gs=[...new Set(all.map(x=>x.g))];
  if(openId)filt={g:'',st:0};if(!gs.includes(filt.g))filt.g='';
  const list=all.filter(x=>(!filt.g||x.g===filt.g)&&(!filt.st||db.know[x.id]!==2));let g='';
@@ -63,7 +64,7 @@ function subject(k,openId){
 const bare=f=>f.replace(/^<p>|<\/p>$/g,''),lab=s=>`<p class="lab">${s}</p>`;
 const key=(i,n)=>{const t=TESTS[i],ok=right(t);return`<div class="key-t"><p>${n?`<b>${n}.</b> `:''}${t.tf?'True or false? ':''}${esc(t.q)}</p>${t.a===null?'<p class="ok">People, profit, planet</p>':`<ul>${t.o.map((o,j)=>`<li${ok.includes(j)?' class="ok"':''}>${t.tf?'':'ABCDE'[j]+'. '}${esc(o)}</li>`).join('')}</ul>`}${t.w?`<p class="mute">${esc(t.w[0].toUpperCase()+t.w.slice(1))}.</p>`:''}</div>`};
 const TK=[['theory','Теория'],['kase','Кейсы']];
-const PARTS={met:TK,str:TK,fin:[['model','Типовой билет'],['theory','Теория'],['defs','Определения'],['tests','Тесты'],['problem','Задачи']]};
+const PARTS={met:TK,str:TK,fin:[['model','Билеты'],['theory','Теория'],['defs','Определения'],['tests','Тесты'],['problem','Задачи'],['kase','Тексты']]};
 // Строка списка: номер, задание, внутри ответ
 const line=(id,n,q,body,st,sub)=>`<details class="q" id="${id}"><summary><span class="num">${n}</span><span>${q}${sub?`<small>${sub}</small>`:''}</span>${status(st)}</summary><div class="a">${body}</div></details>`;
 function rows(k,part){
@@ -72,25 +73,29 @@ function rows(k,part){
  if(k==='fin'&&part==='theory'){const i=a.findIndex(x=>x.n==='Т18');a.splice(i+1,0,Object.assign({},byId.get('fin-t3'),{n:'Т19',f:T19,twin:1}))}
  return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
 }
+// Набор по финансам: вопрос, определение, тесты, текст и две задачи с одним номером из списков преподавателя
+const finT=i=>byId.get('fin-t'+(i===18?3:i+1));
+const finTicket=i=>{const t=finT(i),d=byId.get('def-'+i),[k,a,b]=FT[i],x=byId.get(k),pr=n=>{const y=byId.get('fin-'+n);return`<div class="given">${y.f}</div>${y.h}<div class="row"><a class="btn" href="#solve-${n}">Решать по шагам</a></div>${marks(y.id)}`};
+ return line('n-fin-b'+(i+1),i+1,esc(t.q.replace(/\s*\(вопросы.*\)$/,'')),lab('Вопрос 1, теория, 15 баллов')+t.h+marks(t.id)+lab('Вопрос 2, определение, 5 баллов')+`<p class="ask">${esc(d.q)}</p>${d.h}${marks(d.id)}`+lab('Вопрос 3, пять тестов, 10 баллов')+'<p><a href="#test-fin">Тесты по финансам</a></p>'+lab('Вопрос 4, практика, 30 баллов')+`<div class="given">${x.f}</div>${x.h}${marks(x.id)}`+pr(a)+pr(b),t.id,`${esc(d.q)}. ${esc(x.q)}. Задачи ${a} и ${b}`)};
 let lf='',cur=[];
 const tabsOf=k=>[['','По шагам'],...(PARTS[k]||[['all',LIST[k]]])];
 const head=(k,on)=>`<div class="top"><h1>${esc(S[k].name)}</h1><div class="chips fit" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="ticket-${s}" aria-pressed="${s===k}">${SHORT[s]}</button>`).join('')}</div><p>${S[k].fmt}</p><div class="chips fit" role="group" aria-label="Что показать">${tabsOf(k).map(p=>`<button data-go="ticket-${k}${p[0]?'-'+p[0]:''}" aria-pressed="${p[0]===on}">${p[1]}</button>`).join('')}</div>`;
 function list(k,rest,keep){
  if(!keep)lf='';
  if(!rest){main.innerHTML=`${head(k,'')}</div>${way(k)}<h2>Другие режимы</h2>${tiles(k)}`;return}
- const ps=PARTS[k],part=ps?(ps.find(p=>p[0]===rest)||[/^t\d/.test(rest)?'theory':/^k\d/.test(rest)?'kase':/^\d/.test(rest)&&k==='fin'?'problem':ps[0][0]])[0]:'';
+ const ps=PARTS[k],part=ps?(ps.find(p=>p[0]===rest)||[/^t\d/.test(rest)?'theory':/^k\d/.test(rest)?'kase':/^b\d/.test(rest)?'model':/^\d/.test(rest)&&k==='fin'?'problem':ps[0][0]])[0]:'';
  let body='',rs=[];
- if(part==='model'){const m=MODEL,d=byId.get('def-'+m.d);body=`<article class="sheet paper"><h2>Типовой экзаменационный билет</h2>${lab('Вопрос 1, 15 баллов')}<p class="ask">${esc(m.t)}</p><div class="a">${m.h}</div>${lab('Вопрос 2, 5 баллов')}<p class="ask">Минимальная приемлемая доходность при выборе инвестиционных проектов организации.</p><div class="a">${d.h}</div>${lab('Вопрос 3, пять тестов, 10 баллов')}<p class="mute">Первый тест в программе дан без вариантов ответа.</p>${m.x.map((x,j)=>key(x,'3.'+(j+1))).join('')}${lab('Вопрос 4, задача, 30 баллов')}<p class="ask">${esc(m.pq)}</p><div class="a">${m.ph}</div></article>`}
+ if(part==='model'){const m=MODEL,d=byId.get('def-'+m.d);body=`<article class="sheet paper"><h2>Типовой экзаменационный билет</h2>${lab('Вопрос 1, 15 баллов')}<p class="ask">${esc(m.t)}</p><div class="a">${m.h}</div>${lab('Вопрос 2, 5 баллов')}<p class="ask">Минимальная приемлемая доходность при выборе инвестиционных проектов организации.</p><div class="a">${d.h}</div>${lab('Вопрос 3, пять тестов, 10 баллов')}<p class="mute">Первый тест в программе дан без вариантов ответа.</p>${m.x.map((x,j)=>key(x,'3.'+(j+1))).join('')}${lab('Вопрос 4, задача, 30 баллов')}<p class="ask">${esc(m.pq)}</p><div class="a">${m.ph}</div></article>`;body=`<p>Файлы Бердниковой складываются в 27 наборов: вопрос, определение и тройка «текст и две задачи». Очень похоже на 27 билетов. Порядок в настоящих билетах может быть другим, поэтому учи все части.</p>${FT.map((_,i)=>finTicket(i)).join('')}<h2>Образец из программы курса</h2>${body}`}
  else if(part==='defs')body=[0,1].map(z=>`<h3>${z?'Ещё из программы курса':'Из списка Бердниковой'}</h3><ol class="defs"${z?` start="${DEFS.filter(d=>!d[2]).length+1}"`:''}>${DEFS.filter(d=>!d[2]===!z).map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}</li>`).join('')}</ol>`).join('');
  else if(part==='tests')body='<p class="mute">Вопросы из программы курса. Официального ключа нет, ответы составлены самостоятельно и перепроверены.</p>'+TESTS.map((t,i)=>t.s==='fin'?i:-1).filter(i=>i>=0).map((i,n)=>key(i,n+1)).join('');
  else{rs=rows(k,part);cur=[k,part]}
  const total=rs.length,num=v=>rs.filter(r=>(db.know[r.st]||0)===v).length,flt=total&&(lf||num(0)<total)?`<div class="chips fit" role="group" aria-label="Показать"><button data-lf="" aria-pressed="${!lf}">Все <b>${total}</b></button>${ST.map(([s,v,n])=>`<button data-lf="${s}" aria-pressed="${lf===s}">${n} <b data-n="${v}">${num(v)}</b></button>`).join('')}</div>`:'';
  if(lf)rs=rs.filter(r=>(db.know[r.st]||0)===ST.find(x=>x[0]===lf)[1]);
  const extra=part==='kase'?'<a class="btn main" href="#train-'+k+'-kase">Учить кейсы карточками</a>':part==='problem'?'<a class="btn" href="#q-fin-f">Все формулы</a>':k==='inn'?'<a class="btn" href="#q-inn-facts">Сначала заполни факты</a>':'';
- main.innerHTML=`${head(k,part||'all')}${tiles(k)}</div>
+ main.innerHTML=`${head(k,part||'all')}</div>
  ${flt}${rs.length?`<div class="nums" role="group" aria-label="Перейти к номеру">${rs.map(r=>`<button data-jump="${r.id}" data-num="${r.st}" class="d${db.know[r.st]||0}">${r.n}</button>`).join('')}</div>`:''}
  <div class="row tools">${rs.length?'<button data-all>Открыть все ответы</button>':''}${extra}<a class="btn" href="#draw-${k}">Тянуть билет</a></div>
- <div class="list">${rs.length?rs.map(r=>r.html).join(''):total?'<p>В этой группе пока пусто.</p>':body}</div>`;
+ <div class="list">${rs.length?rs.map(r=>r.html).join(''):total?'<p>В этой группе пока пусто.</p>':body}</div><h2>Другие режимы</h2>${tiles(k)}`;
  if(keep)return;
  const id='n-'+k+'-'+rest;if(rest&&document.getElementById(id))jump(id)}
 function jump(id){const d=document.getElementById(id);d.open=true;d.scrollIntoView();if(performance.now()<4000&&document.fonts)requestAnimationFrame(()=>requestAnimationFrame(()=>document.fonts.ready.then(()=>d.isConnected&&d.scrollIntoView())));if(matchMedia('(hover:hover)').matches)$('summary',d).focus({preventScroll:true,focusVisible:false})}
@@ -98,11 +103,11 @@ function jump(id){const d=document.getElementById(id);d.open=true;d.scrollIntoVi
 /* ---------- Билет наугад ---------- */
 let tk=null,timer=0;
 function ticket(k='eth'){
- tk={k};main.innerHTML=`<section class="cloth" style="--tone:var(--${k})"><p><a href="#ticket-${k}">Назад к списку</a></p><h1>Тяни билет</h1><p>${{eth:'Настоящие 30 билетов Краснова: теория, пять тестов и практическое задание.',fin:'По типовому билету: теория, определение, пять тестов из программы курса и задача.',inn:'Одно задание по бизнес-игре и одно по моделям.'}[k]||'Формат билета неизвестен, поэтому выпадут два случайных вопроса.'}</p><div class="chips" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="draw-${s}" aria-pressed="${s===k}">${esc(S[s].name)}</button>`).join('')}</div><div class="deck">${'12345'.split('').map(i=>`<button data-draw aria-label="Билет рубашкой вверх, ${i} из 5"></button>`).join('')}</div></section>`}
+ tk={k};main.innerHTML=`<section class="cloth" style="--tone:var(--${k})"><p><a href="#ticket-${k}">Назад к списку</a></p><h1>Тяни билет</h1><p>${{eth:'Настоящие 30 билетов Краснова: теория, пять тестов и практическое задание.',fin:'Теория, определение, пять тестов, текст для разбора и две задачи.',inn:'Одно задание по бизнес-игре и одно по моделям.'}[k]||'Формат билета неизвестен, поэтому выпадут два случайных вопроса.'}</p><div class="chips" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="draw-${s}" aria-pressed="${s===k}">${esc(S[s].name)}</button>`).join('')}</div><div class="deck">${'12345'.split('').map(i=>`<button data-draw aria-label="Билет рубашкой вверх, ${i} из 5"></button>`).join('')}</div></section>`}
 function draw(){
  const k=tk.k,of=kind=>rnd(ITEMS.filter(x=>x.s===k&&(!kind||x.k===kind)));let no='',p=[];
  if(k==='eth'){let i;do i=Math.floor(Math.random()*CARDS.length);while(i===draw.last&&CARDS.length>1);draw.last=i;const c=CARDS[i];no=' № '+(i+1);p=[['Теоретический вопрос, 20 баллов',c.t,'eth-'+(i+1)],['Тесты, 10 баллов',null,c.x],['Практическое задание, 30 баллов',c.pq,c.p]]}
- else if(k==='fin'){const t=of('theory'),d=byId.get('def-'+Math.floor(Math.random()*DEFS.length)),z=of('problem');p=[['Теоретический вопрос, 15 баллов',t.q,t.id],['Определение, 5 баллов',d.q,d.id],['Тесты, 10 баллов',null,mix(TESTS.map((t,n)=>t.s==='fin'?n:-1).filter(n=>n>=0)).slice(0,5)],['Задача, 30 баллов',z.q,z.id]]}
+ else if(k==='fin'){const t=finT(Math.floor(Math.random()*27)),d=byId.get('def-'+Math.floor(Math.random()*27)),[c,a,b]=rnd(FT),x=byId.get(c),pr=n=>[strip(byId.get('fin-'+n).f),'fin-'+n];p=[['Теоретический вопрос, 15 баллов',t.q,t.id],['Определение, 5 баллов',d.q,d.id],['Тесты, 10 баллов',null,mix(TESTS.map((t,n)=>t.s==='fin'?n:-1).filter(n=>n>=0)).slice(0,5)],['Практика, 30 баллов: текст',strip(x.f),x.id],['Первая задача',...pr(a)],['Вторая задача',...pr(b)]]}
  else if(k==='inn'){const a=of('game'),b=of('model');p=[['Бизнес-игра',a.q,a.id],['Модель',b.q,b.id]]}
  else{const[a,b]=mix(ITEMS.filter(x=>x.s===k));p=[['Вопрос 1',a.q,a.id],['Вопрос 2',b.q,b.id]]}
  main.innerHTML=`<section class="cloth"><article class="sheet paper drawn"><h1>Экзаменационный билет${no}</h1><p class="mute" style="text-align:center">${esc(S[k].name)}</p>${p.map(([h,q,id])=>`<div class="part"><p class="pts">${h}</p>${Array.isArray(id)?id.map((t,n)=>`<div data-test="${t}">${testHtml(t,n+1)}</div>`).join(''):`<p class="ask">${esc(q)}</p><button data-show="${id}">Показать ответ</button>`}</div>`).join('')}<div class="part row"><button class="main" data-go="draw-${k}">Тянуть другой</button><button data-timer>Засечь время</button></div></article></section>`;scrollTo(0,0)}
@@ -124,7 +129,7 @@ function check(box,picked,btn){
  if(own){ok?ts.ok++:ts.bad.push(i);$('[data-next]',box).focus({preventScroll:true})}}
 
 /* ---------- Поиск ---------- */
-const ALIAS={фримен:'freeman',минцберг:'mintzberg',портер:'porter',ансофф:'ansoff',анзофф:'ansoff',гордон:'gordon',баумол:'baumol',менделоу:'mendelow',кларксон:'clarkson',гарднер:'gardner',савидж:'savage',сэвидж:'savage',митчел:'mitchell',альтшуллер:'altshuller',гилфорд:'guilford',дружинин:'druzhinin',осборн:'osborn',юданов:'yudanov',маккинзи:'mckinsey',свот:'swot',врио:'vrio',пест:'pest',дилемм:'dilemma',стейкхолдер:'stakeholder',рычаг:'leverage',дивиденд:'dividend',облигац:'bond',акци:'share',запас:'inventor',ликвидност:'liquidity',факторинг:'factoring',окупаемост:'payback',бенчмаркинг:'benchmarking',портфел:'portfolio',альянс:'alliance',мисси:'mission',видени:'vision',конкурент:'compet',риск:'risk',триз:'triz',ариз:'ariz',вепол:'su-field',мотивац:'motivat',коммуникац:'communicat',тест:'test',кофе:'coffee',бюджет:'budget',инновац:'innovat',этик:'ethic',лояльност:'loyalty',команд:'team',страхов:'insur',налог:'tax',облигации:'bond',аренд:'leas'};
+const ALIAS={фримен:'freeman',минцберг:'mintzberg',портер:'porter',ансофф:'ansoff',анзофф:'ansoff',гордон:'gordon',баумол:'baumol',менделоу:'mendelow',кларксон:'clarkson',гарднер:'gardner',савидж:'savage',сэвидж:'savage',митчел:'mitchell',альтшуллер:'altshuller',гилфорд:'guilford',дружинин:'druzhinin',осборн:'osborn',юданов:'yudanov',маккинзи:'mckinsey',свот:'swot',врио:'vrio',пест:'pest',дилемм:'dilemma',стейкхолдер:'stakeholder',рычаг:'leverage',дивиденд:'dividend',миллер:'miller',пирамид:'pyramid',бкг:'bcg',спейс:'space',космос:'space',сбалансирован:'balanced',кубик:'cube',табак:'tobacco',ганта:'gantt',фьючерс:'future',рецесси:'recession',канвас:'canvas',цифров:'digital',модильяни:'modigliani',уилсон:'wilson',вильсон:'wilson',шарп:'sharpe',кейнс:'keynes',канбан:'kanban',купон:'coupon',ликвид:'liquid',инфляц:'inflation',ставк:'rate',налогов:'tax',лизинг:'leasing',овердрафт:'overdraft',венчур:'venture',ангел:'angel',видение:'vision',аудит:'audit',кейс:'case',мозгов:'brainstorm',штурм:'brainstorm',синектик:'synectics',фокальн:'focal',морфолог:'morpholog',противореч:'contradiction',креатив:'creativ',цвикки:'zwicky',штернберг:'sternberg',стернберг:'sternberg',пономар:'ponomarev',богоявлен:'bogoyavlenskaya',томпсон:'thompson',каплан:'kaplan',парментер:'parmenter',цепочк:'chain',сегмент:'segment',цел:'goal',облигац:'bond',акци:'share',запас:'inventor',ликвидност:'liquidity',факторинг:'factoring',окупаемост:'payback',бенчмаркинг:'benchmarking',портфел:'portfolio',альянс:'alliance',мисси:'mission',видени:'vision',конкурент:'compet',риск:'risk',триз:'triz',ариз:'ariz',вепол:'su-field',мотивац:'motivat',коммуникац:'communicat',тест:'test',кофе:'coffee',бюджет:'budget',инновац:'innovat',этик:'ethic',лояльност:'loyalty',команд:'team',страхов:'insur',налог:'tax',облигации:'bond',аренд:'leas'};
 const norm=s=>s.toLowerCase().replace(/ё/g,'е'),strip=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<\/(p|li|td|th|div|h\d)>/g,'$& ');return d.textContent.replace(/\s+/g,' ')};
 const INDEX=[...byId.values()].filter(x=>x.id!=='fin-o').map(x=>{const b=strip(x.h);return{x,q:norm(x.n+' '+x.q),b,t:norm(b+' '+strip(x.f||''))}}).concat(TESTS.map((t,i)=>{const b=(t.a===null?'people, profit, planet':right(t).map(k=>t.o[k]).join(', '))+'. '+t.w;return{test:i,x:{s:t.s,q:(t.tf?'True or false? ':'')+t.q},q:norm(t.q),b,t:norm(b)}}));
 const forms=w=>{const f=[w.length>5&&/[а-я]/.test(w)?w.slice(0,-2):w];for(const k in ALIAS)if(w.startsWith(k)||(w.length>3&&k.startsWith(w)))f.push(ALIAS[k]);return f};
@@ -157,6 +162,7 @@ function route(){
  else home();
  document.querySelectorAll('[data-nav]').forEach(x=>x.dataset.nav===nav?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  side(nav,a==='solve'?'fin':['ticket','learn','train','match','test','draw','s'].includes(a)&&S[(b||'').split('-')[0]]?b.split('-')[0]:a==='ticket'?cur0():a==='q'&&byId.has(b)?byId.get(b).s:'');
+ const h1=$('h1',main);document.title=(h1&&a?h1.textContent.trim()+' · ':'')+'Сессия БиП24-1';
  const cur=$('nav [aria-current]'),bar=$('nav');if(cur)bar.scrollLeft=cur.offsetLeft-(bar.clientWidth-cur.offsetWidth)/2;
  document.querySelectorAll('.chips').forEach(c=>{const b=$('[aria-pressed=true]',c);if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-16});
  if(a!=='q'&&!$('details[open]',main))scrollTo(0,0);
@@ -171,21 +177,21 @@ main.addEventListener('touchstart',e=>{swipe=e.target.closest('.shelf')?e.touche
 main.addEventListener('touchend',e=>{if(!swipe)return;const x=e.changedTouches[0].clientX-swipe;swipe=0;if(Math.abs(x)>45)stepBook(x<0?1:-1)});
 main.addEventListener('touchstart',e=>{const c=e.target.closest('.flash.back');touch=c&&!e.target.closest('.wrap,.f')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 main.addEventListener('touchend',e=>{if(!touch)return;const x=e.changedTouches[0].clientX-touch[0],y=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(x)>90&&Math.abs(y)<45&&tr&&tr.open)answer(x>0?2:1)});
-$('#q').addEventListener('input',e=>{if(!e.target.value.trim()){return}if(location.hash!=='#search')history.pushState(null,'','#search');document.querySelectorAll('[data-nav]').forEach(x=>x.removeAttribute('aria-current'));search(e.target.value);scrollTo(0,0)});
+$('#q').addEventListener('input',e=>{if(!e.target.value.trim()){if(location.hash==='#search')search('');return}if(location.hash!=='#search')history.pushState(null,'','#search');document.querySelectorAll('[data-nav]').forEach(x=>x.removeAttribute('aria-current'));search(e.target.value);scrollTo(0,0)});
 $('#find').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
 main.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b){if(e.target.closest('.flash')&&!tr.open&&!getSelection().toString())flip();return}const d=b.dataset;
  if(d.book){pickBook(d.book);return}
  if(learnClick(b,d))return;
  if(d.mark){const v=+d.mark;setMark(d.id,db.know[d.id]===v?0:v);main.querySelectorAll(`[data-st="${d.id}"]`).forEach(x=>x.outerHTML=status(d.id));main.querySelectorAll(`[data-num="${d.id}"]`).forEach(x=>x.className='d'+(db.know[d.id]||0));main.querySelectorAll('[data-n]').forEach(x=>{const w=rows(...cur);x.textContent=w.filter(r=>(db.know[r.st]||0)===+x.dataset.n).length});main.querySelectorAll(`[data-mark][data-id="${d.id}"]`).forEach(x=>x.setAttribute('aria-pressed',db.know[d.id]===+x.dataset.mark))}
- else if('f'in d){if(d.f==='st')filt.st=filt.st?0:1;else filt.g=d.f==='g'?d.g:'';const y=scrollY;subject(location.hash.startsWith('#q-')?byId.get(location.hash.slice(3)).s:location.hash.slice(3));scrollTo(0,y)}
+ else if('f'in d){if(d.f==='st')filt.st=filt.st?0:1;else filt.g=d.f==='g'?d.g:'';const y=scrollY;subject(subj);scrollTo(0,y)}
  else if(d.ans)answer(+d.ans);
  else if('kind'in d)train(tr.k,d.kind,tr.st);
  else if('again'in d)train(tr.k,tr.kind);
  else if('draw'in d)draw();
  else if('hi'in d){db.hi=1;save();const h=$('.help');if(h)h.remove()}
- else if('lf'in d){lf=d.lf;const y=scrollY,[k,...x]=location.hash.slice(8).split('-');list(S[k]?k:KEYS.find(k=>new Date(S[k].at)>new Date())||'met',x.join('-'),1);scrollTo(0,y);const f=$(`[data-lf="${lf}"]`);if(f)f.focus({preventScroll:true})}
- else if(d.jump){jump('n-'+d.jump);history.replaceState(null,'','#ticket-'+d.jump)}
+ else if('lf'in d){lf=d.lf;const y=scrollY;list(cur[0],cur[1]||'all',1);scrollTo(0,y);const f=$(`[data-lf="${lf}"]`);if(f)f.focus({preventScroll:true})}
+ else if(d.jump){jump('n-'+d.jump);try{history.replaceState(null,'','#ticket-'+d.jump)}catch(e){}}
  else if('all'in d){const a=[...main.querySelectorAll('.list details')],o=a.some(x=>!x.open);a.forEach(x=>x.open=o);b.textContent=o?'Закрыть все ответы':'Открыть все ответы'}
  else if(d.go){location.hash==='#'+d.go?route():location.hash=d.go}
  else if(d.show){const x=byId.get(d.show);b.outerHTML=`<div class="a">${x.h}</div>${marks(x.id)}`}
