@@ -1,7 +1,7 @@
 'use strict';
 const S={
  met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен: теория и кейс. Для подготовки есть 25 вопросов. Формат предварительный.'},
- str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен по билетам: теория, возможно, ещё определение и кейс. Для подготовки есть 35 вопросов. Формат предварительный.'},
+ str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен по билетам: теория и практическое задание. Видуши прислала 35 вопросов и 14 типов кейсов. Точный формат билета она не писала.'},
  eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'30 билетов. В каждом теория (20 баллов), пять тестов (10) и практическое задание (30).'},
  inn:{name:'Инновации и цифровая трансформация',who:'Серышев',at:'2027-01-23T10:00+03:00',room:'ВМ/131',cons:'21 января, 17:20, ВМ/148',fmt:'Устный экзамен без теории и тестов: 12 практических заданий по своим работам. Работы нужно принести с собой. Несданное принимают до 20 января.'},
  fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Типовой билет из программы курса: теория (15 баллов), определение (5), пять тестов (10) и задача (30). Экзамен письменный, формат предварительный.',wr:1}};
@@ -69,9 +69,9 @@ const PARTS={met:TK,str:TK,fin:[['model','Билеты'],['theory','Теория
 const line=(id,n,q,body,st,sub)=>`<details class="q" id="${id}"><summary><span class="num">${n}</span><span>${q}${sub?`<small>${sub}</small>`:''}</span>${status(st)}</summary><div class="a">${body}</div></details>`;
 function rows(k,part){
  if(k==='eth')return CARDS.map((c,i)=>{const t=byId.get('eth-'+(i+1)),p=byId.get(c.p);return{id:'eth-'+(i+1),n:i+1,st:t.id,html:line('n-eth-'+(i+1),i+1,esc(c.t),lab('Теоретический вопрос, 20 баллов')+t.h+marks(t.id)+lab('Тесты, 10 баллов')+c.x.map((x,j)=>key(x,j+1)).join('')+lab('Практическое задание, 30 баллов')+`<p class="ask">${esc(c.pq)}</p>`+p.h+marks(p.id),t.id,'Практика: '+esc(p.q))}});
- let a=ITEMS.filter(x=>x.s===k&&(PARTS[k]?x.k===part:!['sheet','frame'].includes(x.k))).sort((a,b)=>parseInt(a.n.replace(/\D/g,''))-parseInt(b.n.replace(/\D/g,'')));
+ let a=ITEMS.filter(x=>x.s===k&&(PARTS[k]?x.k===part:!['sheet','frame'].includes(x.k))).sort((a,b)=>/^Типы/.test(b.g)-/^Типы/.test(a.g)||parseInt(a.n.replace(/\D/g,''))-parseInt(b.n.replace(/\D/g,'')));
  if(k==='fin'&&part==='theory'){const i=a.findIndex(x=>x.n==='Т18');a.splice(i+1,0,Object.assign({},byId.get('fin-t3'),{n:'Т19',f:T19,twin:1}))}
- return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
+ return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,g:x.k==='kase'&&k!=='fin'?x.g:'',st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
 }
 // Набор по финансам: вопрос, определение, тесты, текст и две задачи с одним номером из списков преподавателя
 const finT=i=>byId.get('fin-t'+(i===18?3:i+1));
@@ -95,7 +95,7 @@ function list(k,rest,keep){
  main.innerHTML=`${head(k,part||'all')}</div>
  ${flt}${rs.length?`<div class="nums" role="group" aria-label="Перейти к номеру">${rs.map(r=>`<button data-jump="${r.id}" data-num="${r.st}" class="d${db.know[r.st]||0}">${r.n}</button>`).join('')}</div>`:''}
  <div class="row tools">${rs.length?'<button data-all>Открыть все ответы</button>':''}${extra}<a class="btn" href="#draw-${k}">Тянуть билет</a></div>
- <div class="list">${rs.length?rs.map(r=>r.html).join(''):total?'<p>В этой группе пока пусто.</p>':body}</div><h2>Другие режимы</h2>${tiles(k)}`;
+ <div class="list">${rs.length?rs.map((r,i)=>(r.g&&r.g!==(rs[i-1]||{}).g?`<h3 class="grp">${esc(r.g)}</h3>`:'')+r.html).join(''):total?'<p>В этой группе пока пусто.</p>':body}</div><h2>Другие режимы</h2>${tiles(k)}`;
  if(keep)return;
  const id='n-'+k+'-'+rest;if(rest&&document.getElementById(id))jump(id)}
 function jump(id){const d=document.getElementById(id);d.open=true;d.scrollIntoView();if(performance.now()<4000&&document.fonts)requestAnimationFrame(()=>requestAnimationFrame(()=>document.fonts.ready.then(()=>d.isConnected&&d.scrollIntoView())));if(matchMedia('(hover:hover)').matches)$('summary',d).focus({preventScroll:true,focusVisible:false})}
@@ -103,13 +103,13 @@ function jump(id){const d=document.getElementById(id);d.open=true;d.scrollIntoVi
 /* ---------- Билет наугад ---------- */
 let tk=null,timer=0;
 function ticket(k='eth'){
- tk={k};main.innerHTML=`<section class="cloth" style="--tone:var(--${k})"><p><a href="#ticket-${k}">Назад к списку</a></p><h1>Тяни билет</h1><p>${{eth:'Настоящие 30 билетов Краснова: теория, пять тестов и практическое задание.',fin:'Теория, определение, пять тестов, текст для разбора и две задачи.',inn:'Одно задание по бизнес-игре и одно по моделям.'}[k]||'Формат билета неизвестен, поэтому выпадут два случайных вопроса.'}</p><div class="chips" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="draw-${s}" aria-pressed="${s===k}">${esc(S[s].name)}</button>`).join('')}</div><div class="deck">${'12345'.split('').map(i=>`<button data-draw aria-label="Билет рубашкой вверх, ${i} из 5"></button>`).join('')}</div></section>`}
+ tk={k};main.innerHTML=`<section class="cloth" style="--tone:var(--${k})"><p><a href="#ticket-${k}">Назад к списку</a></p><h1>Тяни билет</h1><p>${{eth:'Настоящие 30 билетов Краснова: теория, пять тестов и практическое задание.',fin:'Теория, определение, пять тестов, текст для разбора и две задачи.',inn:'Одно задание по бизнес-игре и одно по моделям.'}[k]||'Теоретический вопрос и практическое задание. Точный формат билета преподаватель не писал.'}</p><div class="chips" role="group" aria-label="Предмет">${KEYS.map(s=>`<button data-go="draw-${s}" aria-pressed="${s===k}">${esc(S[s].name)}</button>`).join('')}</div><div class="deck">${'12345'.split('').map(i=>`<button data-draw aria-label="Билет рубашкой вверх, ${i} из 5"></button>`).join('')}</div></section>`}
 function draw(){
  const k=tk.k,of=kind=>rnd(ITEMS.filter(x=>x.s===k&&(!kind||x.k===kind)));let no='',p=[];
  if(k==='eth'){let i;do i=Math.floor(Math.random()*CARDS.length);while(i===draw.last&&CARDS.length>1);draw.last=i;const c=CARDS[i];no=' № '+(i+1);p=[['Теоретический вопрос, 20 баллов',c.t,'eth-'+(i+1)],['Тесты, 10 баллов',null,c.x],['Практическое задание, 30 баллов',c.pq,c.p]]}
  else if(k==='fin'){const t=finT(Math.floor(Math.random()*27)),d=byId.get('def-'+Math.floor(Math.random()*27)),[c,a,b]=rnd(FT),x=byId.get(c),pr=n=>[strip(byId.get('fin-'+n).f),'fin-'+n];p=[['Теоретический вопрос, 15 баллов',t.q,t.id],['Определение, 5 баллов',d.q,d.id],['Тесты, 10 баллов',null,mix(TESTS.map((t,n)=>t.s==='fin'?n:-1).filter(n=>n>=0)).slice(0,5)],['Практика, 30 баллов: текст',strip(x.f),x.id],['Первая задача',...pr(a)],['Вторая задача',...pr(b)]]}
  else if(k==='inn'){const a=of('game'),b=of('model');p=[['Бизнес-игра',a.q,a.id],['Модель',b.q,b.id]]}
- else{const[a,b]=mix(ITEMS.filter(x=>x.s===k));p=[['Вопрос 1',a.q,a.id],['Вопрос 2',b.q,b.id]]}
+ else{const a=of('theory'),c=ITEMS.filter(x=>x.s===k&&x.k==='kase'&&!/-k0$/.test(x.id)),e=c.filter(x=>/^Типы/.test(x.g)),b=rnd(e.length?e:c);p=[['Теоретический вопрос',a.q,a.id],['Практическое задание',strip(b.f),b.id]]}
  main.innerHTML=`<section class="cloth"><article class="sheet paper drawn"><h1>Экзаменационный билет${no}</h1><p class="mute" style="text-align:center">${esc(S[k].name)}</p>${p.map(([h,q,id])=>`<div class="part"><p class="pts">${h}</p>${Array.isArray(id)?id.map((t,n)=>`<div data-test="${t}">${testHtml(t,n+1)}</div>`).join(''):`<p class="ask">${esc(q)}</p><button data-show="${id}">Показать ответ</button>`}</div>`).join('')}<div class="part row"><button class="main" data-go="draw-${k}">Тянуть другой</button><button data-timer>Засечь время</button></div></article></section>`;scrollTo(0,0)}
 
 /* ---------- Тесты ---------- */
