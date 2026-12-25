@@ -52,7 +52,7 @@ function recallDone(ok){const{x}=ln.q.shift();const n=ln.tries[x.id]=(ln.tries[x
  ln.view='ask';drawLearn();scrollTo(0,0)}
 function pickDone(i){const c=ln.q[0],box=$('.card',main),j=c.o.indexOf(c.x),ok=i===j;
  box.querySelectorAll('[data-l=opt]').forEach((b,n)=>{b.disabled=true;if(n===j)b.classList.add('good');else if(n===i)b.classList.add('bad')});$('[data-l=skip]',box).remove();
- c.ok=ok;$('.res',box).innerHTML=`<p><b>${ok?'Верно.':'Верный ответ отмечен зелёным.'}</b> ${ok?'Скоро этот вопрос вернётся уже без вариантов.':'Прочитай его, вопрос скоро вернётся.'}</p>${points(c.x).length>1?`<p class="lab">Весь ответ коротко</p><ul class="points">${points(c.x).map(z=>`<li>${esc(z)}</li>`).join('')}</ul>`:''}${ruNote(c.x)}${c.x.k==='def'?'':`<details class="full"><summary>Полный ответ</summary><div class="a">${c.x.h}</div></details>`}<div class="row"><button class="main" data-l="next">Дальше</button></div>`;$('.res button',box).focus({preventScroll:true});$('.res',box).scrollIntoView({block:'nearest'})}
+ c.ok=ok;$('.res',box).innerHTML=`<p><b>${ok?'Верно.':'Верный ответ отмечен зелёным.'}</b> ${ok?'Скоро этот вопрос вернётся уже без вариантов.':'Прочитай его, вопрос скоро вернётся.'}</p>${points(c.x).length>1?`<p class="lab">Весь ответ коротко</p><ul class="points">${points(c.x).map(z=>`<li>${esc(z)}</li>`).join('')}</ul>`:''}${ruNote(c.x)}${c.x.k==='def'?'':`<details class="full"><summary>Полный ответ</summary><div class="a">${c.x.h}</div></details>`}<div class="row stick"><button class="main" data-l="next">Дальше</button></div>`;$('.res button',box).focus({preventScroll:true});$('.res',box).scrollIntoView({block:'nearest'})}
 
 /* ---------- Карточки ---------- */
 let tr=null;

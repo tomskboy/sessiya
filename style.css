@@ -333,3 +333,5 @@ main>.note{text-align:center}
 @media(prefers-reduced-motion:no-preference){.raise .cloth-f{animation:raise .7s cubic-bezier(.2,.9,.3,1.2) both}@keyframes raise{from{transform:translateY(26px)}}}
 @media(max-width:820px){.path{--node:52px;--amp:26px}.path summary,.last{gap:14px}.steps-in{margin-left:0;padding-left:calc(var(--node) + var(--amp) + 14px)}.about b{font-size:18px}.stop{padding-bottom:26px}.node i{font-size:19px}}
 .grp{margin:34px 0 4px}.list>.grp:first-child{margin-top:14px}
+/* Телефон: «Дальше» всегда видна над нижним меню */
+@media(max-width:820px){.stick{position:sticky;bottom:var(--nav,64px);z-index:3;margin:0 -6px;padding:12px 6px;background:var(--paper)}[data-look=marker] .stick{background:var(--soft)}.stick button{width:100%}}

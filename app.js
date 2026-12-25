@@ -18,7 +18,7 @@ const urlLook=new URLSearchParams(location.search).get('look');
 look(looks.includes(urlLook)?urlLook:db.look||(matchMedia('(prefers-color-scheme:dark)').matches?'night':'study'));
 edge(db.side==='off');
 $('#edge').addEventListener('click',()=>{db.side=db.side==='off'?'on':'off';save();edge(db.side==='off');fitNav()});
-$('footer').addEventListener('click',e=>{const v=e.target.dataset.lookSet;if(v){db.look=v;save();look(v)}});
+$('footer').addEventListener('click',e=>{const v=e.target.dataset.lookSet;if(v){db.look=v;save();look(v);fitNav()}});
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const plural=(n,a,b,c)=>{const m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>1&&d<5?b:c};
@@ -168,7 +168,7 @@ function route(){
  if(a!=='q'&&!$('details[open]',main))scrollTo(0,0);
 }
 // Крупный системный шрифт: подписи меню уменьшаются ровно настолько, чтобы все пять были видны
-function fitNav(){const n=$('nav'),a=[...n.querySelectorAll('a')];a.forEach(x=>x.style.fontSize='');for(let i=0;i<6&&n.scrollWidth>n.clientWidth+1;i++){const f=parseFloat(getComputedStyle(a[0]).fontSize);if(f<=11)break;a.forEach(x=>x.style.fontSize=Math.max(11,f*Math.min(.96,n.clientWidth/n.scrollWidth))+'px')}}
+function fitNav(){const n=$('nav'),a=[...n.querySelectorAll('a')];a.forEach(x=>x.style.fontSize='');for(let i=0;i<6&&n.scrollWidth>n.clientWidth+1;i++){const f=parseFloat(getComputedStyle(a[0]).fontSize);if(f<=11)break;a.forEach(x=>x.style.fontSize=Math.max(11,f*Math.min(.96,n.clientWidth/n.scrollWidth))+'px')}document.documentElement.style.setProperty('--nav',n.offsetHeight+'px')}
 addEventListener('resize',fitNav);if(document.fonts)document.fonts.ready.then(fitNav);
 addEventListener('hashchange',route);
 main.addEventListener('submit',e=>{if(e.target.matches('.ans')){e.preventDefault();checkAns(e.target)}});
