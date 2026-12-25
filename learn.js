@@ -115,7 +115,7 @@ function finish(ok){sv.done=true;$('.steps',main).innerHTML=sv.steps.map(s=>`<li
  $('.res',main).innerHTML=ok?`<p class="ok"><b>Верно.</b> ${v===2?'Решено без подсказок, отметка «Знаю».':'Решено с подсказкой или со второй попытки, поэтому отметка «Повторить».'}</p>`:'<p>Разбери решение и вернись к задаче позже. Отметка «Повторить».</p>'}
 function step(){sv.open++;if(sv.open>=sv.steps.length)return finish(false);$('.steps',main).innerHTML=sv.steps.slice(0,sv.open).map(s=>`<li>${esc(s)}</li>`).join('');if(sv.open===sv.steps.length-1)$('[data-s=step]',main).textContent='Показать последний шаг'}
 function checkAns(form){if(sv.done)return;let all=true,sign=false,empty=false;
- sv.ans.forEach((a,i)=>{const f=form.elements['a'+i],c=readNum(f.value),lim=Math.max(Math.abs(a[1])*a[3],.0051),ok=c.some(v=>Math.abs(v-a[1])<=lim);if(!f.value.trim())empty=true;if(!ok&&c.some(v=>Math.abs(-v-a[1])<=lim))sign=true;f.classList.toggle('good',ok);f.classList.toggle('bad',!ok&&!!f.value.trim());f.setAttribute('aria-invalid',!ok);all=all&&ok});
+ sv.ans.forEach((a,i)=>{const f=form.elements['a'+i],c=readNum(f.value),near=(v,t)=>Math.abs(v-t)<=Math.max(Math.abs(t)*a[3],.0051),ok=c.some(v=>[a[1],...(a[4]||[])].some(t=>near(v,t)));if(!f.value.trim())empty=true;if(!ok&&c.some(v=>near(-v,a[1])))sign=true;f.classList.toggle('good',ok);f.classList.toggle('bad',!ok&&!!f.value.trim());f.setAttribute('aria-invalid',!ok);all=all&&ok});
  if(all)return finish(true);if(empty){$('.res',main).innerHTML='<p>Заполни все поля.</p>';return}sv.tries++;$('.res',main).innerHTML=`<p>${sign?'Число верное, но знак другой.':'Пока не сходится. Проверь формулу или открой один шаг.'}</p>`}
 
 /* ---------- Нажатия ---------- */
