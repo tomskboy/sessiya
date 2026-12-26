@@ -39,7 +39,7 @@ const bar=c=>`<div class="bar" role="img" aria-label="Знаю ${c.yes} из ${c
 function home(){
  const now=new Date();
  const again=KEYS.filter(k=>new Date(S[k].at)>now).flatMap(k=>learn(k).filter(x=>db.know[x.id]===1));
- main.innerHTML=`${shelf()}${db.hi?'':HELP}<p class="mute note">Расписание с ruz.fa.ru на 25 декабря, возможны изменения.</p>
+ main.innerHTML=`${shelf()}${db.hi?'':HELP}<p class="mute note">Расписание с ruz.fa.ru на 26 декабря, возможны изменения.</p>
  ${again.length?`<h2>Повторить: ${again.length}</h2><p class="mute">Вопросы с твоей отметкой «Повторить». Сначала ближайший экзамен.</p>${again.slice(0,5).map(x=>`<a class="hit" href="${link(x)}"><b>${SHORT[x.s]}${x.n?', '+esc(x.n):''}</b><br>${esc(x.q)}</a>`).join('')}${again.length>5?`<p class="mute note">И ещё ${again.length-5}. Все они открываются по надписи «Повторить» под полкой.</p>`:''}`:''}`;
 }
 const SHORT={met:'Методы',str:'Стратегия',eth:'Этика',inn:'Инновации',fin:'Финансы'};
