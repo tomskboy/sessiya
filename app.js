@@ -1,7 +1,7 @@
 'use strict';
 const S={
  met:{name:'Методы решения проблем',who:'Шипкова (Семчишина)',at:'2027-01-12T18:00+03:00',room:'ВМ/257',cons:'11 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен: теория и кейс. Для подготовки есть 25 вопросов. Формат предварительный.'},
- str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',wr:1,fmt:'Письменный экзамен по билетам: теория и практическое задание. Видуши прислала 35 вопросов и 14 типов кейсов. Точный формат билета она не писала.'},
+ str:{name:'Стратегический менеджмент',who:'Видуши (Локупитумпа)',at:'2027-01-15T10:00+03:00',room:'ВМ/353',cons:'14 января, 17:20, ВМ/148',fmt:'Скорее всего устный экзамен: в расписании на него 5,5 часа, как на устные инновации. Видуши это не подтверждала, уточни на консультации. Она прислала 35 вопросов и 14 типов кейсов.'},
  eth:{name:'Этика бизнеса',who:'Краснов',at:'2027-01-19T16:00+03:00',room:'ВМ/347',cons:'18 января, 17:20, ВМ/148',fmt:'30 билетов. В каждом теория (20 баллов), пять тестов (10) и практическое задание (30).'},
  inn:{name:'Инновации и цифровая трансформация',who:'Серышев',at:'2027-01-23T10:00+03:00',room:'ВМ/131',cons:'21 января, 17:20, ВМ/148',fmt:'Устный экзамен без теории и тестов: 12 практических заданий по своим работам. Работы нужно принести с собой. Несданное принимают до 20 января.'},
  fin:{name:'Финансовый менеджмент',who:'Бердникова',at:'2027-01-26T14:00+03:00',room:'ВМ/253',cons:'23 января, 15:40, онлайн',fmt:'Типовой билет из программы курса: теория (15 баллов), определение (5), пять тестов (10) и задача (30). Экзамен письменный, формат предварительный.',wr:1}};
@@ -32,7 +32,17 @@ const counts=k=>{const c=count(k);return`${bar(c)}<div class="counts">${ST.map((
 const status=id=>`<span class="st k${db.know[id]||0}" data-st="${id}">${['','Повторить','Знаю'][db.know[id]||0]}</span>`;
 const link=x=>x.k==='def'||['sheet','frame','case'].includes(x.k)?'#q-'+x.id:'#ticket-'+x.id;
 const marks=id=>`<div class="row"><button class="no" data-mark="1" data-id="${id}" aria-pressed="${db.know[id]===1}">Повторить</button><button class="yes" data-mark="2" data-id="${id}" aria-pressed="${db.know[id]===2}">Знаю</button></div>`;
-const block=(x,open)=>`<details class="q" id="${x.id}"${open?' open':''}><summary><span class="num">${esc(x.n)}</span><span>${esc(x.q)}</span>${status(x.id)}</summary><div class="a">${x.k==='kase'?`<p class="mute">Задание</p>${x.f}<p class="mute">Ответ</p>`:''}${x.h}${['sheet','frame'].includes(x.k)?'':marks(x.id)}</div></details>`;
+const block=(x,open)=>`<details class="q" id="${x.id}"${open?' open':''}><summary><span class="num">${esc(x.n)}</span><span>${esc(x.q)}</span>${status(x.id)}</summary><div class="a">${x.k==='kase'?`<p class="mute">Задание</p>${x.f}<p class="mute">Ответ</p>`:''}${talk(x)}${['sheet','frame'].includes(x.k)?'':marks(x.id)}</div></details>`;
+// Устный ответ: короткий рассказ, вопросы вдогонку и подробный разбор под раскрывашкой
+const gap=s=>esc(s).replace(/\[[^\]]*\]/g,'<span class="gap">$&</span>');
+const talk=x=>x.say?`<div class="say"><p class="mute">Устный ответ, около минуты</p>${'speechSynthesis'in window&&!x.say.some(p=>p.includes('…'))?`<div class="row"><button data-say="${x.id}">Слушать</button></div>`:''}<div lang="en">${x.say.map(p=>`<p>${gap(p)}</p>`).join('')}</div>${x.say.some(p=>/\[/.test(p))?'<p class="mute">Слова в скобках замени своими данными.</p>':''}<p class="lab">Могут спросить</p>${x.more.map(([q,a])=>`<div class="more" lang="en"><p><b>${esc(q)}</b></p><p>${gap(a)}</p></div>`).join('')}</div><details class="full"><summary>Подробный разбор</summary>${x.h}</details>`:x.h;
+let said=null;
+function hush(){if(!said)return;const b=said;said=null;speechSynthesis.cancel();b.textContent='Слушать'}
+function speak(b,x){
+ if(said===b)return hush();hush();speechSynthesis.cancel();said=b;b.textContent='Остановить';
+ const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),voice=v.find(v=>/^en.GB/i.test(v.lang)&&v.localService)||v.find(v=>v.localService)||v[0],a=x.say.join(' ').replace(/[\[\]]/g,'').match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g);
+ a.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s.trim());u.lang=voice?voice.lang:'en-GB';if(voice)u.voice=voice;u.rate=.9;if(i===a.length-1)u.onend=()=>{if(said===b)hush()};speechSynthesis.speak(u)})}
+new MutationObserver(()=>{if(said&&!said.isConnected)hush()}).observe(main,{childList:true,subtree:true});
 const bar=c=>`<div class="bar" role="img" aria-label="Знаю ${c.yes} из ${c.all}, повторить ${c.no}"><i style="width:${c.yes/c.all*100}%"></i><i style="width:${c.no/c.all*100}%"></i></div>`;
 
 /* ---------- Экзамены ---------- */
@@ -71,7 +81,7 @@ function rows(k,part){
  if(k==='eth')return CARDS.map((c,i)=>{const t=byId.get('eth-'+(i+1)),p=byId.get(c.p);return{id:'eth-'+(i+1),n:i+1,st:t.id,html:line('n-eth-'+(i+1),i+1,esc(c.t),lab('Теоретический вопрос, 20 баллов')+t.h+marks(t.id)+lab('Тесты, 10 баллов')+c.x.map((x,j)=>key(x,j+1)).join('')+lab('Практическое задание, 30 баллов')+`<p class="ask">${esc(c.pq)}</p>`+p.h+marks(p.id),t.id,'Практика: '+esc(p.q))}});
  let a=ITEMS.filter(x=>x.s===k&&(PARTS[k]?x.k===part:!['sheet','frame'].includes(x.k))).sort((a,b)=>/^Типы/.test(b.g)-/^Типы/.test(a.g)||parseInt(a.n.replace(/\D/g,''))-parseInt(b.n.replace(/\D/g,'')));
  if(k==='fin'&&part==='theory'){const i=a.findIndex(x=>x.n==='Т18');a.splice(i+1,0,Object.assign({},byId.get('fin-t3'),{n:'Т19',f:T19,twin:1}))}
- return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,g:x.k==='kase'&&k!=='fin'?x.g:'',st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+x.h+marks(x.id),x.id)}});
+ return a.map(x=>{const n=x.n.replace(/\D/g,''),short=x.k==='theory',id=x.twin?'fin-t19':x.id;return{id,n,g:x.k==='kase'&&k!=='fin'?x.g:'',st:x.id,html:line('n-'+id,n,short?bare(x.f):esc(x.q),(x.k==='problem'?`<div class="row"><a class="btn main" href="#solve-${n}">Решать по шагам</a></div>`:'')+(short?'':lab('Задание')+`<div class="given">${x.f}</div>`+lab('Ответ'))+talk(x)+marks(x.id),x.id)}});
 }
 // Набор по финансам: вопрос, определение, тесты, текст и две задачи с одним номером из списков преподавателя
 const finT=i=>byId.get('fin-t'+(i===18?3:i+1));
@@ -131,7 +141,7 @@ function check(box,picked,btn){
 /* ---------- Поиск ---------- */
 const ALIAS={фримен:'freeman',минцберг:'mintzberg',портер:'porter',ансофф:'ansoff',анзофф:'ansoff',гордон:'gordon',баумол:'baumol',менделоу:'mendelow',кларксон:'clarkson',гарднер:'gardner',савидж:'savage',сэвидж:'savage',митчел:'mitchell',альтшуллер:'altshuller',гилфорд:'guilford',дружинин:'druzhinin',осборн:'osborn',юданов:'yudanov',маккинзи:'mckinsey',свот:'swot',врио:'vrio',пест:'pest',дилемм:'dilemma',стейкхолдер:'stakeholder',рычаг:'leverage',дивиденд:'dividend',миллер:'miller',пирамид:'pyramid',бкг:'bcg',спейс:'space',космос:'space',сбалансирован:'balanced',кубик:'cube',табак:'tobacco',ганта:'gantt',фьючерс:'future',рецесси:'recession',канвас:'canvas',цифров:'digital',модильяни:'modigliani',уилсон:'wilson',вильсон:'wilson',шарп:'sharpe',кейнс:'keynes',канбан:'kanban',купон:'coupon',ликвид:'liquid',инфляц:'inflation',ставк:'rate',налогов:'tax',лизинг:'leasing',овердрафт:'overdraft',венчур:'venture',ангел:'angel',видение:'vision',аудит:'audit',кейс:'case',мозгов:'brainstorm',штурм:'brainstorm',синектик:'synectics',фокальн:'focal',морфолог:'morpholog',противореч:'contradiction',креатив:'creativ',цвикки:'zwicky',штернберг:'sternberg',стернберг:'sternberg',пономар:'ponomarev',богоявлен:'bogoyavlenskaya',томпсон:'thompson',каплан:'kaplan',парментер:'parmenter',цепочк:'chain',сегмент:'segment',цел:'goal',облигац:'bond',акци:'share',запас:'inventor',ликвидност:'liquidity',факторинг:'factoring',окупаемост:'payback',бенчмаркинг:'benchmarking',портфел:'portfolio',альянс:'alliance',мисси:'mission',видени:'vision',конкурент:'compet',риск:'risk',триз:'triz',ариз:'ariz',вепол:'su-field',мотивац:'motivat',коммуникац:'communicat',тест:'test',кофе:'coffee',бюджет:'budget',инновац:'innovat',этик:'ethic',лояльност:'loyalty',команд:'team',страхов:'insur',налог:'tax',облигации:'bond',аренд:'leas'};
 const norm=s=>s.toLowerCase().replace(/ё/g,'е'),strip=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<\/(p|li|td|th|div|h\d)>/g,'$& ');return d.textContent.replace(/\s+/g,' ')};
-const INDEX=[...byId.values()].filter(x=>x.id!=='fin-o').map(x=>{const b=strip(x.h);return{x,q:norm(x.n+' '+x.q),b,t:norm(b+' '+strip(x.f||''))}}).concat(TESTS.map((t,i)=>{const b=(t.a===null?'people, profit, planet':right(t).map(k=>t.o[k]).join(', '))+'. '+t.w;return{test:i,x:{s:t.s,q:(t.tf?'True or false? ':'')+t.q},q:norm(t.q),b,t:norm(b)}}));
+const INDEX=[...byId.values()].filter(x=>x.id!=='fin-o').map(x=>{const b=strip(x.h);return{x,q:norm(x.n+' '+x.q),b,t:norm(b+' '+strip(x.f||'')+' '+(x.say||[]).concat((x.more||[]).flat()).join(' '))}}).concat(TESTS.map((t,i)=>{const b=(t.a===null?'people, profit, planet':right(t).map(k=>t.o[k]).join(', '))+'. '+t.w;return{test:i,x:{s:t.s,q:(t.tf?'True or false? ':'')+t.q},q:norm(t.q),b,t:norm(b)}}));
 const forms=w=>{const f=[w.length>5&&/[а-я]/.test(w)?w.slice(0,-2):w];for(const k in ALIAS)if(w.startsWith(k)||(w.length>3&&k.startsWith(w)))f.push(ALIAS[k]);return f};
 function light(text,ws){const n=norm(text);let r=[];ws.flat().forEach(w=>{let p=-1;while((p=n.indexOf(w,p+1))>=0)r.push([p,p+w.length])});r.sort((a,b)=>a[0]-b[0]);let o='',c=0;for(const[a,b]of r){if(b<=c)continue;const s=Math.max(a,c);o+=esc(text.slice(c,s))+'<mark>'+esc(text.slice(s,b))+'</mark>';c=b}return o+esc(text.slice(c))}
 function search(v){
@@ -170,7 +180,7 @@ function route(){
 // Крупный системный шрифт: подписи меню уменьшаются ровно настолько, чтобы все пять были видны
 function fitNav(){const n=$('nav'),a=[...n.querySelectorAll('a')];a.forEach(x=>x.style.fontSize='');for(let i=0;i<6&&n.scrollWidth>n.clientWidth+1;i++){const f=parseFloat(getComputedStyle(a[0]).fontSize);if(f<=11)break;a.forEach(x=>x.style.fontSize=Math.max(11,f*Math.min(.96,n.clientWidth/n.scrollWidth))+'px')}document.documentElement.style.setProperty('--nav',n.offsetHeight+'px')}
 addEventListener('resize',fitNav);if(document.fonts)document.fonts.ready.then(fitNav);
-addEventListener('hashchange',route);
+addEventListener('hashchange',route);addEventListener('pagehide',hush);
 main.addEventListener('submit',e=>{if(e.target.matches('.ans')){e.preventDefault();checkAns(e.target)}});
 let touch=null,swipe=0;
 main.addEventListener('touchstart',e=>{swipe=e.target.closest('.shelf')?e.touches[0].clientX:0},{passive:true});
@@ -185,6 +195,7 @@ main.addEventListener('click',e=>{
  if(learnClick(b,d))return;
  if(d.mark){const v=+d.mark;setMark(d.id,db.know[d.id]===v?0:v);main.querySelectorAll(`[data-st="${d.id}"]`).forEach(x=>x.outerHTML=status(d.id));main.querySelectorAll(`[data-num="${d.id}"]`).forEach(x=>x.className='d'+(db.know[d.id]||0));main.querySelectorAll('[data-n]').forEach(x=>{const w=rows(...cur);x.textContent=w.filter(r=>(db.know[r.st]||0)===+x.dataset.n).length});main.querySelectorAll(`[data-mark][data-id="${d.id}"]`).forEach(x=>x.setAttribute('aria-pressed',db.know[d.id]===+x.dataset.mark))}
  else if('f'in d){if(d.f==='st')filt.st=filt.st?0:1;else filt.g=d.f==='g'?d.g:'';const y=scrollY;subject(subj);scrollTo(0,y)}
+ else if(d.say)speak(b,byId.get(d.say));
  else if(d.ans)answer(+d.ans);
  else if('kind'in d)train(tr.k,d.kind,tr.st);
  else if('again'in d)train(tr.k,tr.kind);
@@ -192,9 +203,9 @@ main.addEventListener('click',e=>{
  else if('hi'in d){db.hi=1;save();const h=$('.help');if(h)h.remove()}
  else if('lf'in d){lf=d.lf;const y=scrollY;list(cur[0],cur[1]||'all',1);scrollTo(0,y);const f=$(`[data-lf="${lf}"]`);if(f)f.focus({preventScroll:true})}
  else if(d.jump){jump('n-'+d.jump);try{history.replaceState(null,'','#ticket-'+d.jump)}catch(e){}}
- else if('all'in d){const a=[...main.querySelectorAll('.list details')],o=a.some(x=>!x.open);a.forEach(x=>x.open=o);b.textContent=o?'Закрыть все ответы':'Открыть все ответы'}
+ else if('all'in d){const a=[...main.querySelectorAll('.list details.q')],o=a.some(x=>!x.open);a.forEach(x=>x.open=o);b.textContent=o?'Закрыть все ответы':'Открыть все ответы'}
  else if(d.go){location.hash==='#'+d.go?route():location.hash=d.go}
- else if(d.show){const x=byId.get(d.show);b.outerHTML=`<div class="a">${x.h}</div>${marks(x.id)}`}
+ else if(d.show){const x=byId.get(d.show);b.outerHTML=`<div class="a">${talk(x)}</div>${marks(x.id)}`}
  else if('timer'in d){const t=Date.now();b.disabled=true;const f=()=>{const s=Math.floor((Date.now()-t)/1000);b.textContent=`Прошло ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};f();timer=setInterval(f,1000)}
  else if('opt'in d){const box=b.closest('[data-test]');if(multi(TESTS[+box.dataset.test]))b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');else check(box,[+d.opt],b)}
  else if('multi'in d){const box=b.closest('[data-test]'),p=[...box.querySelectorAll('[data-opt][aria-pressed=true]')].map(x=>+x.dataset.opt);if(p.length)check(box,p,b);else $('.res',box).innerHTML='<p>Отметь хотя бы один ответ.</p>'}

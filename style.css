@@ -335,3 +335,10 @@ main>.note{text-align:center}
 .grp{margin:34px 0 4px}.list>.grp:first-child{margin-top:14px}
 /* Телефон: «Дальше» всегда видна над нижним меню */
 @media(max-width:820px){.stick{position:sticky;bottom:var(--nav,64px);z-index:3;margin:0 -6px;padding:12px 6px;background:var(--paper)}[data-look=marker] .stick{background:var(--soft)}.stick button{width:100%}}
+
+/* Устный ответ */
+.say{margin-bottom:14px}.say>div[lang] p{margin:0 0 10px}.more{margin:0 0 14px}.more p{margin:0 0 4px}.say .row{margin:14px 0}
+.gap{border-bottom:2px dashed var(--pen)}
+.q .full{border-top:1px solid var(--line);padding-top:8px;margin:8px 0 14px}
+/* Билет вылетает с поворотом: края не должны сдвигать страницу */
+.cloth:has(>.drawn){overflow-x:clip}
